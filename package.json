@@ -1,0 +1,16 @@
+{
+  "name": "gyeongju-kids-quiz-pwa",
+  "version": "2.0.0",
+  "private": true,
+  "description": "경주 꼬마 탐험대 - 오프라인 완전 대응 모바일 PWA (7~10세 신라 보물찾기 퀴즈 & 포토북)",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/input.css -o ./assets/tailwind.min.css --minify",
+    "test": "node --test tests/*.test.js",
+    "serve": "npx --yes serve -l 8080 ."
+  },
+  "devDependencies": {
+    "canvas-confetti": "1.9.3",
+    "tailwindcss": "3.4.17"
+  }
+}
+
