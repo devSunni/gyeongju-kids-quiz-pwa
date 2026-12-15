@@ -94,5 +94,7 @@ test("inline script syntax is valid and preserves all 15 Gyeongju places + Index
   assert.match(inlineScript, /openGiftModal/);
   assert.match(inlineScript, /openSnackModal/);
   assert.match(inlineScript, /openParentsModal/);
+  assert.match(inlineScript, /PARENTS_PIN\s*=\s*"9431"/);
+  assert.match(inlineScript, /renderParentsAnswers/);
 });
 

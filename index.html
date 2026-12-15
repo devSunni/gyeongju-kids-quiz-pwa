@@ -2192,8 +2192,18 @@
       showToast("💾 기념 사진첩 이미지가 저장되었어요!");
     }
 
-    function openParentsModal() {
-      const modal = document.getElementById("parents-modal");
+    const PARENTS_PIN = "9431";
+    let parentsPinKeyHandler = null;
+
+    function detachParentsPinKeyHandler() {
+      if (parentsPinKeyHandler) {
+        window.removeEventListener("keydown", parentsPinKeyHandler);
+        parentsPinKeyHandler = null;
+      }
+    }
+
+    function renderParentsAnswers() {
+      detachParentsPinKeyHandler();
       const body = document.getElementById("parents-body");
       body.innerHTML = PLACES.map((pl) => `
         <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 space-y-1.5">
@@ -2208,6 +2218,113 @@
           </div>
         </div>
       `).join("");
+    }
+
+    function openParentsModal() {
+      const modal = document.getElementById("parents-modal");
+      const body = document.getElementById("parents-body");
+      let pinInput = "";
+
+      body.innerHTML = `
+        <div class="max-w-xs mx-auto py-4 text-center space-y-5">
+          <div class="space-y-1.5">
+            <div class="text-4xl">🔒</div>
+            <h4 class="font-cute text-xl text-slate-800">부모님 전용 비밀번호</h4>
+            <p class="text-xs text-slate-500">정답지를 보려면 4자리 비밀번호를 입력해 주세요.</p>
+          </div>
+
+          <div id="parents-pin-dots" class="flex items-center justify-center gap-3 py-1">
+            ${[0, 1, 2, 3].map((i) => `<span data-dot="${i}" class="w-11 h-12 rounded-2xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-2xl font-bold text-slate-800 transition"></span>`).join("")}
+          </div>
+
+          <div id="parents-pin-error" class="min-h-[1.25rem] text-xs font-bold text-rose-500"></div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            ${["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "back"].map((key) => {
+              if (key === "clear") {
+                return `<button type="button" data-pin-key="clear" class="py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-600 text-xs font-bold transition">지우기</button>`;
+              }
+              if (key === "back") {
+                return `<button type="button" data-pin-key="back" class="py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-lg font-bold transition">⌫</button>`;
+              }
+              return `<button type="button" data-pin-key="${key}" class="py-3.5 rounded-2xl bg-white border-2 border-slate-200 hover:border-slate-400 hover:bg-slate-50 active:scale-95 text-slate-800 text-xl font-bold shadow-sm transition">${key}</button>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      const updateDots = () => {
+        body.querySelectorAll("#parents-pin-dots [data-dot]").forEach((dot, idx) => {
+          const filled = idx < pinInput.length;
+          dot.textContent = filled ? "●" : "";
+          dot.classList.toggle("border-slate-700", filled);
+          dot.classList.toggle("bg-slate-100", filled);
+          dot.classList.toggle("border-slate-300", !filled);
+          dot.classList.toggle("bg-slate-50", !filled);
+        });
+      };
+
+      const handleKey = (key) => {
+        const errEl = document.getElementById("parents-pin-error");
+        if (key === "clear") {
+          pinInput = "";
+          if (errEl) errEl.textContent = "";
+          playTone("pop");
+          updateDots();
+          return;
+        }
+        if (key === "back") {
+          pinInput = pinInput.slice(0, -1);
+          if (errEl) errEl.textContent = "";
+          playTone("pop");
+          updateDots();
+          return;
+        }
+        if (!/^\d$/.test(key) || pinInput.length >= 4) return;
+        pinInput += key;
+        if (errEl) errEl.textContent = "";
+        playTone("pop");
+        updateDots();
+
+        if (pinInput.length === 4) {
+          if (pinInput === PARENTS_PIN) {
+            playTone("correct");
+            renderParentsAnswers();
+          } else {
+            playTone("wrong");
+            if (errEl) errEl.textContent = "비밀번호가 틀렸어요! 부모님께 여쭤보세요 😊";
+            setTimeout(() => {
+              pinInput = "";
+              updateDots();
+            }, 350);
+          }
+        }
+      };
+
+      body.querySelectorAll("[data-pin-key]").forEach((btn) => {
+        btn.addEventListener("click", () => handleKey(btn.getAttribute("data-pin-key")));
+      });
+
+      detachParentsPinKeyHandler();
+      parentsPinKeyHandler = (ev) => {
+        if (modal.classList.contains("hidden")) {
+          detachParentsPinKeyHandler();
+          return;
+        }
+        if (/^\d$/.test(ev.key)) {
+          ev.preventDefault();
+          handleKey(ev.key);
+        } else if (ev.key === "Backspace") {
+          ev.preventDefault();
+          handleKey("back");
+        } else if (ev.key === "Escape") {
+          detachParentsPinKeyHandler();
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      };
+      window.addEventListener("keydown", parentsPinKeyHandler);
+
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
@@ -2409,6 +2526,7 @@
         openParentsModal();
       });
       document.getElementById("close-parents-modal").addEventListener("click", () => {
+        detachParentsPinKeyHandler();
         document.getElementById("parents-modal").classList.add("hidden");
         document.getElementById("parents-modal").classList.remove("flex");
       });
