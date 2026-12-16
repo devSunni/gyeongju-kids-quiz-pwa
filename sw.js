@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v2.0.2';
+const CACHE_VERSION = 'v2.0.3';
 const CACHE_NAME = `gyeongju-kids-quiz-${CACHE_VERSION}`;
 
 const PRECACHE_ASSETS = [
@@ -7,6 +7,7 @@ const PRECACHE_ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
+  './assets/hero-explorers.jpg',
   './assets/tailwind.min.css',
   './assets/fonts.css',
   './assets/confetti.browser.min.js',
