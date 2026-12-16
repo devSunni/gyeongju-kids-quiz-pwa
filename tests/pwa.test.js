@@ -96,5 +96,36 @@ test("inline script syntax is valid and preserves all 15 Gyeongju places + Index
   assert.match(inlineScript, /openParentsModal/);
   assert.match(inlineScript, /PARENTS_PIN\s*=\s*"9431"/);
   assert.match(inlineScript, /renderParentsAnswers/);
+  assert.match(inlineScript, /renderParentsGifts/);
+  assert.match(inlineScript, /renderParentsSnacks/);
 });
+
+test("mobile ergonomics, bottom tab dock, and PIN-locked unified parents hub are wired", () => {
+  // Global CSS ergonomics
+  assert.match(html, /overflow-x:\s*clip/);
+  assert.match(html, /font-size:\s*16px\s*!important/);
+  assert.match(html, /\.modal-sheet\s*\{/);
+  assert.match(html, /\.modal-scroll\s*\{/);
+  assert.match(html, /\.mobile-bottom-nav\s*\{/);
+
+  // Mobile bottom tab dock
+  assert.match(html, /<nav[^>]+id="mobile-bottom-nav"/);
+  assert.match(html, /id="btn-gifts-dock"/);
+  assert.match(html, /id="btn-snacks-dock"/);
+  assert.match(html, /id="btn-album-dock"/);
+  assert.match(html, /id="btn-stamp-dock"/);
+
+  // Unified PIN-locked Parents Hub & removal of unprotected kid-facing edit/reset buttons
+  assert.match(html, /id="parents-tabs"/);
+  assert.match(html, /data-parent-tab="answers"/);
+  assert.match(html, /data-parent-tab="gifts"/);
+  assert.match(html, /data-parent-tab="snacks"/);
+  assert.match(html, /id="btn-parents-reset"/);
+  assert.match(html, /id="btn-gift-parent-settings"[^>]*>🔒 부모님 설정/);
+  assert.match(html, /id="btn-snack-parent-settings"[^>]*>🔒 부모님 설정/);
+  assert.doesNotMatch(html, /id="btn-toggle-gift-edit"/);
+  assert.doesNotMatch(html, /id="btn-toggle-snack-edit"/);
+  assert.doesNotMatch(html, /id="btn-reset"/);
+});
+
 
