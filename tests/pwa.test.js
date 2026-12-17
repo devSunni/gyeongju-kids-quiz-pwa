@@ -100,7 +100,7 @@ test("inline script syntax is valid and preserves all 15 Gyeongju places + Index
   assert.match(inlineScript, /renderParentsSnacks/);
 });
 
-test("mobile ergonomics, bottom tab dock, and PIN-locked unified parents hub are wired", () => {
+test("mobile ergonomics, 4-tab bottom nav, and PIN-locked unified parents hub with sound/install are wired", () => {
   // Global CSS ergonomics
   assert.match(html, /overflow-x:\s*clip/);
   assert.match(html, /font-size:\s*16px\s*!important/);
@@ -108,12 +108,26 @@ test("mobile ergonomics, bottom tab dock, and PIN-locked unified parents hub are
   assert.match(html, /\.modal-scroll\s*\{/);
   assert.match(html, /\.mobile-bottom-nav\s*\{/);
 
-  // Mobile bottom tab dock
+  // Visual simplification: vivid card gradients & large winter route banner removed
+  assert.doesNotMatch(html, /bg-gradient-to-r \$\{place\.color\}/);
+  assert.doesNotMatch(html, /id="winter-route-banner"/);
+  assert.match(html, /id="winter-course-note"/);
+
+  // Fixed 4-tab bottom navigation bar
   assert.match(html, /<nav[^>]+id="mobile-bottom-nav"/);
-  assert.match(html, /id="btn-gifts-dock"/);
-  assert.match(html, /id="btn-snacks-dock"/);
-  assert.match(html, /id="btn-album-dock"/);
-  assert.match(html, /id="btn-stamp-dock"/);
+  assert.match(html, /id="tab-home"/);
+  assert.match(html, /id="tab-stamp"/);
+  assert.match(html, /id="tab-album"/);
+  assert.match(html, /id="tab-parents"/);
+  assert.match(html, /id="btn-stamp-open-gifts"/);
+  assert.match(html, /id="btn-stamp-open-snacks"/);
+
+  // Sound & PWA install moved inside PIN-locked parents modal settings bar
+  const parentsModalBlock = html.slice(html.indexOf('id="parents-modal"'), html.indexOf('id="stamp-modal"'));
+  assert.match(parentsModalBlock, /id="parents-settings-bar"/);
+  assert.match(parentsModalBlock, /id="btn-sound"/);
+  assert.match(parentsModalBlock, /id="btn-install-pwa"/);
+  assert.match(parentsModalBlock, /id="install-status-text"/);
 
   // Unified PIN-locked Parents Hub & removal of unprotected kid-facing edit/reset buttons
   assert.match(html, /id="parents-tabs"/);
@@ -126,6 +140,54 @@ test("mobile ergonomics, bottom tab dock, and PIN-locked unified parents hub are
   assert.doesNotMatch(html, /id="btn-toggle-gift-edit"/);
   assert.doesNotMatch(html, /id="btn-toggle-snack-edit"/);
   assert.doesNotMatch(html, /id="btn-reset"/);
+});
+
+test("step-based 1-mission-per-screen flow, anti-spam quiz cooldown, reward differentiation, and 2s hold confirmation", () => {
+  // Step-based full-screen mobile mission modal & scroll reset
+  assert.match(html, /h-\[100dvh\]/);
+  assert.match(html, /1 \/ 4 · 눈으로 찾기/);
+  assert.match(html, /2 \/ 4 · 퀴즈 1/);
+  assert.match(html, /3 \/ 4 · 퀴즈 2/);
+  assert.match(html, /4 \/ 4 · 포토 타임/);
+  assert.match(html, /currentMissionStep/);
+  assert.match(html, /goToMissionStep/);
+  assert.match(html, /body\.scrollTop\s*=\s*0/);
+  assert.match(html, /min-h-\[52px\]/);
+  assert.match(html, /gap-3/);
+
+  // Anti-spam quiz: 3s cooldown, no spoiler on wrong answer, gold vs stamp rewards, full lock after correct
+  assert.match(html, /quizCooldownSec\s*=\s*3/);
+  assert.match(html, /startQuizCooldown/);
+  assert.match(html, /clearQuizCooldown/);
+  assert.match(html, /q0Wrong/);
+  assert.match(html, /q1Wrong/);
+  assert.match(html, /q0Status/);
+  assert.match(html, /q1Status/);
+  assert.match(html, /"gold"\s*:\s*"stamp"/);
+  assert.match(html, /다시 생각해 보자!/);
+  assert.match(html, /isDisabled\s*=\s*true/);
+
+  // 2-second hold confirmation helper wired to photo check, parent stamp, and gift settlement
+  assert.match(html, /function attachHoldButton\(btn,\s*durationMs\s*=\s*2000/);
+  assert.match(html, /attachHoldButton\(photoDoneBtn,\s*2000/);
+  assert.match(html, /attachHoldButton\(parentStampBtn,\s*2000/);
+  assert.match(html, /attachHoldButton\(btn,\s*2000/);
+});
+
+test("every getElementById reference in inline JS exists in HTML or modal templates", () => {
+  const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert.ok(scriptMatch, "Inline script must exist");
+  const script = scriptMatch[1];
+
+  const referencedIds = [...new Set([...script.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map((m) => m[1]))];
+  const declaredIds = new Set([...html.matchAll(/id=["']([^"']+)["']/g)].map((m) => m[1]));
+
+  const missing = referencedIds.filter((id) => !declaredIds.has(id));
+  assert.deepEqual(missing, [], `Missing DOM IDs referenced by JS: ${missing.join(", ")}`);
+});
+
+test("sw.js CACHE_VERSION is updated to v2.1.0", () => {
+  assert.match(sw, /CACHE_VERSION\s*=\s*['"]v2\.1\.0['"]/);
 });
 
 

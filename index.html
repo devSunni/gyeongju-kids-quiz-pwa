@@ -28,6 +28,12 @@
     header.safe-header {
       padding-top: env(safe-area-inset-top, 0px);
     }
+    .safe-modal-header {
+      padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    }
+    .safe-modal-footer {
+      padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    }
     .mobile-bottom-nav {
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -38,8 +44,8 @@
       padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
     }
     .modal-sheet {
-      max-height: 92vh;
-      max-height: 92dvh;
+      max-height: 90vh;
+      max-height: 90dvh;
     }
     .modal-scroll {
       -webkit-overflow-scrolling: touch;
@@ -53,24 +59,30 @@
       scrollbar-width: none;
     }
     #toast {
-      bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+      bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
       max-width: calc(100vw - 2rem);
       text-align: center;
-    }
-    @media (min-width: 640px) {
-      body {
-        padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
-      }
-      #toast {
-        bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-      }
     }
     @media (max-width: 639px) {
       input[type="text"], input[type="number"], textarea {
         font-size: 16px !important;
       }
+      .safe-modal-header {
+        padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+      }
+      .safe-modal-footer {
+        padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+      }
     }
-    button, label, .quick-jump-card {
+    @media (min-width: 640px) {
+      .safe-modal-header {
+        padding-top: 0.875rem;
+      }
+      .safe-modal-footer {
+        padding-bottom: 0.875rem;
+      }
+    }
+    button, label, .place-card-btn {
       -webkit-touch-callout: none;
       -webkit-user-select: none;
       user-select: none;
@@ -82,32 +94,49 @@
     .font-cute {
       font-family: 'Jua', 'Noto Sans KR', sans-serif;
     }
+    .hold-btn {
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .hold-btn-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hold-btn-label {
+      position: relative;
+      z-index: 1;
+    }
     @keyframes popIn {
-      0% { transform: scale(0.9); opacity: 0; }
-      70% { transform: scale(1.03); opacity: 1; }
+      0% { transform: scale(0.96); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop {
-      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .stamp-seal {
-      transform: rotate(-8deg);
-      border: 3px dashed #E11D48;
+      transform: rotate(-6deg);
+      border: 2.5px dashed #E11D48;
       color: #E11D48;
       background: rgba(255, 241, 242, 0.94);
     }
     .card-shadow {
-      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 4px 14px rgba(180, 83, 9, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
     }
     .polaroid {
       background: #FFFFFF;
       padding: 10px 10px 16px 10px;
       border-radius: 16px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
       border: 1px solid #FDE68A;
     }
   </style>
-  <meta name="theme-color" content="#F59E0B" />
+  <meta name="theme-color" content="#D97706" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -117,251 +146,190 @@
 </head>
 <body class="min-h-screen">
 
-  <!-- 상단 네비게이션 바 -->
-  <header class="safe-header sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-amber-200">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0 flex-1">
-        <span class="text-xl sm:text-3xl shrink-0">👑</span>
-        <div class="min-w-0">
-          <h1 class="font-cute text-base sm:text-2xl text-amber-800 truncate">경주 꼬마 탐험대</h1>
-          <p class="text-xs text-amber-600 hidden sm:block">7~10세 겨울 경주 실내·외 미션 퀴즈 & 포토북</p>
-        </div>
+  <!-- 상단 네비게이션 바 (다이어트: 타이틀 + 별/도장/선물 요약) -->
+  <header class="safe-header sticky top-0 z-30 bg-[#FFF9F0]/95 backdrop-blur border-b border-amber-200/80">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-xl sm:text-2xl shrink-0">👑</span>
+        <h1 class="font-cute text-lg sm:text-xl text-stone-800 truncate">경주 꼬마 탐험대</h1>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div class="hidden sm:flex items-center gap-2">
-          <button id="btn-gifts-top" type="button" class="px-3 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold transition flex items-center gap-1">
-            <span>🎁</span>
-            <span>선물 지갑 <span id="gift-badge-won" class="bg-white/25 px-1.5 py-0.5 rounded-full text-[11px]">0원</span></span>
-          </button>
-          <button id="btn-snacks-top" type="button" class="px-3 py-1.5 rounded-full bg-orange-400 hover:bg-orange-500 text-white text-sm font-bold transition flex items-center gap-1">
-            <span>🍡</span>
-            <span>간식 미션 <span id="snack-badge-count" class="bg-white/25 px-1.5 py-0.5 rounded-full text-[11px]">0</span></span>
-          </button>
-          <button id="btn-album-top" type="button" class="px-3 py-1.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold transition flex items-center gap-1">
-            <span>📸</span>
-            <span>포토 앨범 <span id="photo-badge-count" class="bg-white/25 px-1.5 py-0.5 rounded-full text-[11px]">0</span></span>
-          </button>
-        </div>
-        <button id="btn-sound" type="button" class="w-10 h-10 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-bold transition flex items-center justify-center gap-1" title="소리 켜기/끄기">
-          <span id="sound-icon">🔊</span>
-          <span class="hidden sm:inline" id="sound-label">소리 켜짐</span>
-        </button>
-        <button id="btn-install-pwa" type="button" class="hidden w-10 h-10 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition items-center justify-center gap-1" title="앱 설치">
-          <span>📲</span>
-          <span class="hidden sm:inline">앱 설치</span>
-        </button>
-        <button id="btn-parents" type="button" class="h-10 px-2.5 sm:px-3 sm:py-1.5 rounded-full bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1">
-          <span>🔒</span>
-          <span class="hidden sm:inline">부모님 메뉴</span>
-          <span class="sm:hidden">부모님</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white border border-amber-200/80 text-xs font-bold text-amber-700" title="획득한 금별과 참여 도장">
+          <span>⭐ <span id="header-star-count">0</span></span>
+          <span class="text-amber-300">·</span>
+          <span class="text-stone-600">🏅 <span id="header-stamp-count">0</span></span>
+        </span>
+        <button id="btn-gifts-top" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition min-h-[34px]">
+          <span>🎁</span>
+          <span id="gift-badge-won">0원</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+  <main class="max-w-5xl mx-auto px-3.5 sm:px-4 pt-4 space-y-4">
 
-    <!-- 히어로 배너 & 탐험대원 카드 -->
-    <section class="bg-white rounded-3xl border-2 border-amber-200 overflow-hidden card-shadow">
+    <!-- 컴팩트 히어로 & 탐험대원 카드 -->
+    <section class="bg-white rounded-3xl border border-amber-200/80 overflow-hidden card-shadow">
       <div class="grid md:grid-cols-12 items-center">
-        <div class="md:col-span-5 bg-amber-50 p-3 flex items-center justify-center">
-          <img src="./assets/hero-explorers.jpg" alt="경주 꼬마 탐험대 마스코트" class="max-h-48 sm:max-h-64 md:max-h-none w-full object-cover rounded-2xl shadow-sm" />
+        <div class="md:col-span-4 bg-amber-50/60 p-3 flex items-center justify-center">
+          <img src="./assets/hero-explorers.jpg" alt="경주 꼬마 탐험대 마스코트" class="max-h-36 sm:max-h-44 md:max-h-52 w-full object-cover rounded-2xl" />
         </div>
-        <div class="md:col-span-7 p-4 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
-              ❄️ 겨울 실내·외 맞춤 탐험 코스
-            </span>
-            <span id="rank-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+        <div class="md:col-span-8 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="rank-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold">
               🌱 새싹 탐험가
             </span>
+            <span id="today-date" class="text-xs font-medium text-stone-500">2026년 12월 15일</span>
           </div>
 
-          <h2 class="font-cute text-2xl sm:text-3xl text-stone-800 leading-snug">
-            안녕, 꼬마 탐험대원! <br class="sm:hidden" />퀴즈 풀고 직접 사진도 찍어볼까?
-          </h2>
-
-          <!-- 탐험대원 이름 & 날짜 입력 -->
-          <div class="bg-amber-50/80 rounded-2xl p-3.5 border border-amber-200 flex flex-col sm:flex-row gap-3 sm:items-center">
-            <div class="flex-1">
-              <label for="explorer-name" class="block text-xs font-bold text-amber-800 mb-1">탐험대원 이름</label>
-              <input id="explorer-name" type="text" maxlength="12" placeholder="예: 김지우" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+            <div class="flex-1 flex items-center gap-2 bg-[#FFF9F0] rounded-xl px-3 py-1.5 border border-amber-200/80">
+              <label for="explorer-name" class="text-xs font-bold text-amber-700 shrink-0">탐험대원</label>
+              <input id="explorer-name" type="text" maxlength="12" placeholder="이름 입력 (예: 김지우)" class="w-full py-1 bg-transparent text-sm font-bold text-stone-800 focus:outline-none" />
             </div>
-            <div class="sm:w-44">
-              <div class="text-xs font-bold text-amber-800 mb-1">오늘의 탐험 날짜</div>
-              <div id="today-date" class="px-3 py-2 rounded-xl bg-white border border-amber-200 text-sm font-medium text-stone-700">2026년 12월 15일</div>
+            <div class="flex gap-2 shrink-0">
+              <button id="btn-gifts-hero" type="button" class="flex-1 sm:flex-none min-h-[40px] px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-800 text-xs font-bold transition flex items-center justify-center gap-1">
+                <span>🎁</span>
+                <span>선물 지갑</span>
+                <span id="gift-won-count" class="text-emerald-700">0원</span>
+              </button>
+              <button id="btn-snacks-hero" type="button" class="flex-1 sm:flex-none min-h-[40px] px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-800 text-xs font-bold transition flex items-center justify-center gap-1">
+                <span>🍡</span>
+                <span>간식 미션</span>
+                <span class="text-amber-600"><span id="snack-count">0</span>/<span id="snack-total-count">6</span></span>
+              </button>
             </div>
           </div>
 
           <!-- 진행도 바 -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2 text-xs sm:text-sm font-bold">
-              <span class="text-stone-600">탐험 완료: <span id="completed-count" class="text-amber-700">0</span> / 15곳</span>
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-stone-600">
+              <span>탐험 완료 <span id="completed-count" class="text-amber-700">0</span> / 15곳</span>
+              <div class="flex items-center gap-2.5 text-[11px] sm:text-xs">
+                <span class="text-amber-700">★ 금별 <span id="star-count">0</span></span>
+                <span class="text-stone-600">🏅 도장 <span id="stamp-count">0</span></span>
+                <span class="text-stone-600">📸 사진 <span id="photo-count">0</span></span>
+              </div>
             </div>
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 text-xs font-bold">
-              <span class="inline-flex items-center justify-center sm:justify-start gap-1 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">⭐ 별 <span id="star-count">0</span></span>
-              <span class="inline-flex items-center justify-center sm:justify-start gap-1 px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-700">📸 사진 <span id="photo-count">0</span></span>
-              <span class="inline-flex items-center justify-center sm:justify-start gap-1 px-2.5 py-1 rounded-xl bg-orange-50 border border-orange-200 text-orange-700">🍡 간식 <span id="snack-count">0</span>/<span id="snack-total-count">6</span></span>
-              <span class="inline-flex items-center justify-center sm:justify-start gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700">🎁 선물 <span id="gift-won-count">0원</span></span>
-            </div>
-            <div class="w-full h-4 bg-amber-100 rounded-full overflow-hidden p-0.5">
-              <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            <div class="w-full h-2.5 bg-amber-100 rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-amber-600 rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 겨울 추천 동선 안내 카드 (낮: 대릉원·천마총 -> 박물관 -> 불국사 / 저녁: 동궁과 월지) -->
-    <section id="winter-route-banner" class="bg-gradient-to-r from-sky-50 via-white to-indigo-50 rounded-3xl border-2 border-sky-200 p-4 sm:p-5 card-shadow space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 class="font-cute text-lg sm:text-xl text-sky-900">❄️ 추운 겨울 추천! 실내·외 골고루 하루 동선</h3>
-          <p class="text-xs text-slate-600">바깥 구경 후 따뜻한 실내로 몸을 녹이고, 해 질 녘엔 멋진 야경을 보는 추천 순서예요.</p>
-        </div>
-        <button type="button" id="btn-quick-winter" class="px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">
-          겨울 추천 코스만 모아보기
-        </button>
+    <!-- 겨울 추천 코스 & 권역 필터 1줄 칩 -->
+    <section class="space-y-2">
+      <div id="filter-buttons" class="flex flex-nowrap overflow-x-auto no-scrollbar gap-2 -mx-3.5 px-3.5 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap">
+        <button type="button" data-zone="all" class="zone-btn shrink-0 whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-600 text-white transition">전체 15곳</button>
+        <button type="button" data-zone="winter" class="zone-btn shrink-0 whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200/80 hover:bg-amber-50 transition">❄️ 겨울 추천 코스</button>
+        <button type="button" data-zone="indoor" class="zone-btn shrink-0 whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200/80 hover:bg-amber-50 transition">🏠 따뜻한 실내</button>
+        <button type="button" data-zone="시내·대릉원권" class="zone-btn shrink-0 whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200/80 hover:bg-amber-50 transition">시내·대릉원권</button>
+        <button type="button" data-zone="불국사·토함산권" class="zone-btn shrink-0 whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200/80 hover:bg-amber-50 transition">불국사·토함산권</button>
+        <button type="button" data-zone="동해바다권" class="zone-btn shrink-0 whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200/80 hover:bg-amber-50 transition">동해바다권</button>
+        <button type="button" data-zone="양동·서악권" class="zone-btn shrink-0 whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200/80 hover:bg-amber-50 transition">양동·서악권</button>
       </div>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 text-xs">
-        <button type="button" data-jump-id="1" class="quick-jump-card text-left p-2.5 sm:p-3 rounded-2xl bg-white border border-sky-200 hover:border-amber-400 transition shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
-            <span class="font-bold text-amber-600">☀️ 낮 1코스</span>
-            <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] sm:text-xs">⛅ 실내+야외</span>
-          </div>
-          <div class="font-cute text-sm sm:text-base text-stone-800 truncate">👑 대릉원 & 천마총</div>
-          <p class="text-stone-500 mt-0.5 text-[11px] sm:text-xs">초록 무덤 산책 후 따뜻한 천마총 내부 관람</p>
-        </button>
-        <button type="button" data-jump-id="7" class="quick-jump-card text-left p-2.5 sm:p-3 rounded-2xl bg-white border border-sky-200 hover:border-amber-400 transition shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
-            <span class="font-bold text-amber-600">☀️ 낮 2코스</span>
-            <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[10px] sm:text-xs">🏠 따뜻한 실내</span>
-          </div>
-          <div class="font-cute text-sm sm:text-base text-stone-800 truncate">🔔 국립경주박물관</div>
-          <p class="text-stone-500 mt-0.5 text-[11px] sm:text-xs">추위 녹이며 금관·어린이박물관 탐험</p>
-        </button>
-        <button type="button" data-jump-id="3" class="quick-jump-card text-left p-2.5 sm:p-3 rounded-2xl bg-white border border-sky-200 hover:border-amber-400 transition shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
-            <span class="font-bold text-amber-600">☀️ 낮 3코스</span>
-            <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold text-[10px] sm:text-xs">❄️ 야외+전각</span>
-          </div>
-          <div class="font-cute text-sm sm:text-base text-stone-800 truncate">🏯 불국사</div>
-          <p class="text-stone-500 mt-0.5 text-[11px] sm:text-xs">따사로운 오후 햇살 아래 다보탑·석가탑 찾기</p>
-        </button>
-        <button type="button" data-jump-id="4" class="quick-jump-card text-left p-2.5 sm:p-3 rounded-2xl bg-indigo-950 text-white border border-indigo-700 hover:border-amber-400 transition shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
-            <span class="font-bold text-amber-300">🌙 저녁 코스</span>
-            <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-indigo-800 text-indigo-100 font-bold text-[10px] sm:text-xs">✨ 야경 명소</span>
-          </div>
-          <div class="font-cute text-sm sm:text-base text-white truncate">🌙 동궁과 월지</div>
-          <p class="text-indigo-200 mt-0.5 text-[11px] sm:text-xs">해 질 녘 반짝이는 물 위 궁궐과 인생샷!</p>
-        </button>
+      <div id="winter-course-note" class="hidden px-3.5 py-2 rounded-2xl bg-white border border-amber-200/80 text-xs font-medium text-stone-700">
+        <span class="font-bold text-amber-700">❄️ 겨울 추천 동선:</span> 낮: 대릉원·천마총 → 국립경주박물관 → 불국사 · 저녁: 동궁과 월지
       </div>
     </section>
 
-    <!-- 권역 & 실내외 필터 + 도장판 -->
-    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div id="filter-buttons" class="flex flex-nowrap overflow-x-auto no-scrollbar gap-2 -mx-4 px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap">
-        <button type="button" data-zone="all" class="zone-btn shrink-0 whitespace-nowrap min-h-[40px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-sm transition">전체 15곳</button>
-        <button type="button" data-zone="winter" class="zone-btn shrink-0 whitespace-nowrap min-h-[40px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-sky-800 border border-sky-300 hover:bg-sky-50 transition">❄️ 겨울 추천 코스</button>
-        <button type="button" data-zone="indoor" class="zone-btn shrink-0 whitespace-nowrap min-h-[40px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-rose-700 border border-rose-200 hover:bg-rose-50 transition">🏠 실내 포함</button>
-        <button type="button" data-zone="시내·대릉원권" class="zone-btn shrink-0 whitespace-nowrap min-h-[40px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200 hover:bg-amber-50 transition">🏛️ 시내·대릉원권</button>
-        <button type="button" data-zone="불국사·토함산권" class="zone-btn shrink-0 whitespace-nowrap min-h-[40px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200 hover:bg-amber-50 transition">⛰️ 불국사·토함산권</button>
-        <button type="button" data-zone="동해바다권" class="zone-btn shrink-0 whitespace-nowrap min-h-[40px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200 hover:bg-amber-50 transition">🌊 동해바다권</button>
-        <button type="button" data-zone="양동·서악권" class="zone-btn shrink-0 whitespace-nowrap min-h-[40px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200 hover:bg-amber-50 transition">🏡 양동·서악권</button>
-      </div>
-      <div class="hidden sm:flex items-center gap-2 shrink-0">
-        <button id="btn-stamp-board" type="button" class="hidden sm:inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-pink-500 hover:bg-pink-600 text-white shadow-sm transition min-h-[40px]">
-          🏅 내 도장판 보기
-        </button>
-      </div>
-    </section>
-
-    <!-- 15개 유적지 카드 그리드 -->
-    <section id="places-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
-
-    <!-- 하단 포토 앨범 피날레 배너 -->
-    <section class="bg-gradient-to-r from-pink-50 via-amber-50 to-rose-50 rounded-3xl border-2 border-pink-200 p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 card-shadow">
-      <div class="space-y-1 text-center sm:text-left">
-        <h3 class="font-cute text-xl sm:text-2xl text-rose-700">📸 탐험의 마지막은 우리들의 경주 사진첩!</h3>
-        <p class="text-xs sm:text-sm text-stone-600">아이들이 직접 찍은 유적지 사진을 한 장의 멋진 기념 앨범으로 모아보고 저장해 보세요.</p>
-      </div>
-      <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
-        <button id="btn-snacks-bottom" type="button" class="px-5 py-3 rounded-full bg-orange-400 hover:bg-orange-500 text-white font-bold text-sm shadow-md transition">
-          🍡 경주 간식 미션 열기
-        </button>
-        <button id="btn-album-bottom" type="button" class="px-5 py-3 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-md transition">
-          🖼️ 우리들의 포토 앨범 열기
-        </button>
-      </div>
-    </section>
+    <!-- 15개 유적지 압축 카드 그리드 -->
+    <section id="places-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></section>
 
   </main>
 
-  <!-- 미션 질문지 모달 -->
-  <div id="mission-modal" class="modal-backdrop fixed inset-0 z-40 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5">
-    <div class="modal-sheet bg-[#FFFDF9] w-full max-w-2xl rounded-3xl border-4 border-amber-300 shadow-2xl flex flex-col overflow-hidden animate-pop">
-      <div class="bg-gradient-to-r from-amber-400 to-orange-400 px-4 sm:px-5 py-3.5 sm:py-4 text-white flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <span id="modal-emoji" class="text-3xl sm:text-4xl bg-white/25 w-12 h-12 rounded-2xl flex items-center justify-center shrink-0">👑</span>
-          <div class="min-w-0">
-            <div id="modal-zone" class="text-xs font-bold text-amber-100 truncate">시내·대릉원권</div>
-            <h3 id="modal-title" class="font-cute text-xl sm:text-2xl truncate">1장. 대릉원 & 천마총</h3>
+  <!-- 스텝형 전체 화면 미션 모달 (1화면 1미션) -->
+  <div id="mission-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-5">
+    <div class="bg-[#FFF9F0] fixed inset-0 h-[100dvh] w-full rounded-none sm:static sm:h-auto sm:max-h-[90dvh] sm:max-w-xl sm:rounded-3xl sm:border sm:border-amber-200/80 shadow-2xl flex flex-col overflow-hidden animate-pop">
+      <!-- 상단 바 -->
+      <div class="safe-modal-header bg-white border-b border-amber-200/80 px-4 pb-3 space-y-2.5 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="modal-emoji" class="text-2xl bg-amber-50 border border-amber-200/80 w-10 h-10 rounded-xl flex items-center justify-center shrink-0">👑</span>
+            <div class="min-w-0">
+              <h3 id="modal-title" class="font-cute text-lg sm:text-xl text-stone-800 truncate">1장. 대릉원 & 천마총</h3>
+              <div id="modal-gift-hint" class="text-[11px] font-bold text-amber-700 truncate">🎁 황리단길 5천원권</div>
+            </div>
+          </div>
+          <button id="close-mission-modal" type="button" aria-label="미션 닫기" class="w-10 h-10 shrink-0 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center text-lg font-bold transition">✕</button>
+        </div>
+
+        <!-- 스텝 진행 바 -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="modal-step-label" class="text-amber-700">1 / 4 · 눈으로 찾기</span>
+            <span id="modal-status-text" class="text-stone-500">★ 0 · 🏅 0</span>
+          </div>
+          <div class="w-full h-2 bg-amber-100 rounded-full overflow-hidden">
+            <div id="modal-step-bar" class="h-full bg-amber-600 rounded-full transition-all duration-300" style="width: 25%;"></div>
           </div>
         </div>
-        <button id="close-mission-modal" type="button" class="w-11 h-11 shrink-0 rounded-full bg-white/25 hover:bg-white/40 flex items-center justify-center text-xl font-bold">✕</button>
       </div>
 
-      <div id="modal-body" class="modal-scroll p-4 sm:p-6 overflow-y-auto space-y-5 flex-1"></div>
+      <!-- 본문 (스텝 1~5 단독 표시) -->
+      <div id="modal-body" class="modal-scroll p-4 sm:p-5 overflow-y-auto flex-1"></div>
 
-      <div class="bg-amber-50 border-t border-amber-200 px-4 sm:px-5 py-3 flex items-center justify-between gap-2">
-        <button id="btn-prev-place" type="button" class="px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl bg-white border border-amber-300 text-amber-800 text-xs sm:text-sm font-bold hover:bg-amber-100 transition shrink-0">◀ 이전<span class="hidden sm:inline"> 장소</span></button>
-        <div id="modal-status-text" class="text-xs sm:text-sm font-bold text-amber-700 text-center">별 0 / 3 획득</div>
-        <button id="btn-next-place" type="button" class="px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl bg-amber-500 text-white text-xs sm:text-sm font-bold hover:bg-amber-600 transition shrink-0">다음<span class="hidden sm:inline"> 장소</span> ▶</button>
+      <!-- 하단 액션 바 -->
+      <div class="safe-modal-footer bg-white border-t border-amber-200/80 px-4 pt-3 space-y-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <button id="btn-prev-step" type="button" class="min-h-[52px] px-4 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold transition shrink-0">
+            ← 이전
+          </button>
+          <button id="btn-next-step" type="button" class="flex-1 min-h-[52px] px-4 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-sm sm:text-base font-bold transition shadow-sm">
+            다음 미션으로 →
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btn-prev-place" type="button" class="px-3 py-1.5 rounded-xl text-stone-600 hover:bg-amber-50 text-xs font-bold transition">◀ 이전 장소</button>
+          <button id="btn-next-place" type="button" class="px-3 py-1.5 rounded-xl text-stone-600 hover:bg-amber-50 text-xs font-bold transition">다음 장소 ▶</button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- 🎁 내 선물 지갑 모달 -->
-  <div id="gift-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-5">
-    <div class="modal-sheet bg-[#FFFDF9] w-full max-w-3xl rounded-3xl border-4 border-emerald-300 shadow-2xl flex flex-col overflow-hidden animate-pop">
-      <div class="bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+  <div id="gift-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5">
+    <div class="modal-sheet bg-[#FFF9F0] w-full max-w-3xl rounded-3xl border border-amber-200/80 shadow-2xl flex flex-col overflow-hidden animate-pop">
+      <div class="bg-white border-b border-amber-200/80 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <h3 class="font-cute text-xl sm:text-2xl truncate">🎁 <span id="gift-owner">꼬마</span> 탐험대원의 선물 쿠폰 지갑</h3>
-          <p class="text-xs text-emerald-100">각 유적지 미션을 완료하고 부모님 도장을 받으면 선물 쿠폰이 열려요!</p>
+          <h3 class="font-cute text-lg sm:text-xl text-stone-800 truncate">🎁 <span id="gift-owner">꼬마</span> 탐험대원의 선물 지갑</h3>
+          <p class="text-xs text-stone-500">유적지 미션을 완료하고 부모님 도장을 받으면 쿠폰이 열려요.</p>
         </div>
-        <button id="close-gift-modal" type="button" class="w-11 h-11 shrink-0 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xl font-bold">✕</button>
+        <button id="close-gift-modal" type="button" class="w-10 h-10 shrink-0 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center text-lg font-bold">✕</button>
       </div>
 
-      <div class="bg-emerald-50 border-b border-emerald-200 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="bg-amber-50/70 border-b border-amber-200/80 px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-bold">
-          <span class="text-emerald-900">💰 모은 선물: <span id="gift-total-won" class="text-emerald-600 text-base">0원</span></span>
-          <span class="text-stone-600">🎟️ 남은 쿠폰: <span id="gift-avail-won" class="text-rose-600">0원</span></span>
+          <span class="text-stone-700">💰 모은 선물: <span id="gift-total-won" class="text-emerald-600">0원</span></span>
+          <span class="text-stone-600">🎟️ 남은 쿠폰: <span id="gift-avail-won" class="text-amber-700">0원</span></span>
         </div>
-        <button id="btn-gift-parent-settings" type="button" class="px-3 py-2 rounded-full bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition min-h-[36px]">🔒 부모님 설정</button>
+        <button id="btn-gift-parent-settings" type="button" class="px-3 py-1.5 rounded-full bg-white border border-amber-200/80 text-stone-700 hover:bg-amber-50 text-xs font-bold transition min-h-[34px]">🔒 부모님 설정</button>
       </div>
 
-      <div id="gift-body" class="modal-scroll p-4 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1"></div>
+      <div id="gift-body" class="modal-scroll p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1"></div>
     </div>
   </div>
 
   <!-- 경주 간식 미션 모달 -->
-  <div id="snack-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-5">
-    <div class="modal-sheet bg-[#FFFDF9] w-full max-w-3xl rounded-3xl border-4 border-orange-300 shadow-2xl flex flex-col overflow-hidden animate-pop">
-      <div class="bg-gradient-to-r from-orange-400 to-amber-500 text-white px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+  <div id="snack-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5">
+    <div class="modal-sheet bg-[#FFF9F0] w-full max-w-3xl rounded-3xl border border-amber-200/80 shadow-2xl flex flex-col overflow-hidden animate-pop">
+      <div class="bg-white border-b border-amber-200/80 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <h3 class="font-cute text-xl sm:text-2xl truncate">🍡 <span id="snack-owner">꼬마</span> 탐험대원의 경주 간식 미션!</h3>
-          <p class="text-xs text-orange-100">추운 겨울엔 따뜻한 간식으로 에너지 충전! 먹어본 간식에 도장을 찍고 맛 점수를 매겨보세요.</p>
+          <h3 class="font-cute text-lg sm:text-xl text-stone-800 truncate">🍡 <span id="snack-owner">꼬마</span> 탐험대원의 간식 미션</h3>
+          <p class="text-xs text-stone-500">따뜻한 경주 간식을 먹고 별점을 남겨보세요.</p>
         </div>
-        <button id="close-snack-modal" type="button" class="w-11 h-11 shrink-0 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xl font-bold">✕</button>
+        <button id="close-snack-modal" type="button" class="w-10 h-10 shrink-0 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center text-lg font-bold">✕</button>
       </div>
-      <div class="bg-orange-50 border-b border-orange-200 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-        <div id="snack-summary" class="text-xs sm:text-sm font-bold text-orange-800">🍡 간식 0 / 6개 클리어!</div>
-        <button id="btn-snack-parent-settings" type="button" class="px-3 py-2 rounded-full bg-white border border-orange-300 text-orange-800 hover:bg-orange-100 text-xs font-bold transition min-h-[36px]">🔒 부모님 설정</button>
+      <div class="bg-amber-50/70 border-b border-amber-200/80 px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div id="snack-summary" class="text-xs sm:text-sm font-bold text-amber-800">🍡 간식 0 / 6개 클리어!</div>
+        <button id="btn-snack-parent-settings" type="button" class="px-3 py-1.5 rounded-full bg-white border border-amber-200/80 text-stone-700 hover:bg-amber-50 text-xs font-bold transition min-h-[34px]">🔒 부모님 설정</button>
       </div>
-      <div id="snack-body" class="modal-scroll p-4 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1"></div>
-      <div class="bg-orange-50 border-t border-orange-200 px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+      <div id="snack-body" class="modal-scroll p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1"></div>
+      <div class="bg-white border-t border-amber-200/80 px-4 sm:px-5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
         <div class="text-xs font-bold text-amber-700">따뜻하게 먹고 힘내서 탐험하자! 💪</div>
         <div class="text-[11px] text-stone-500">🔒 부모님 메뉴에서 간식을 추가·수정할 수 있어요</div>
       </div>
@@ -369,43 +337,57 @@
   </div>
 
   <!-- 우리들의 포토 앨범 모달 -->
-  <div id="album-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-5">
-    <div class="modal-sheet bg-[#FFFDF9] w-full max-w-4xl rounded-3xl border-4 border-rose-300 shadow-2xl flex flex-col overflow-hidden animate-pop">
-      <div class="bg-gradient-to-r from-rose-500 to-pink-500 text-white px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+  <div id="album-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5">
+    <div class="modal-sheet bg-[#FFF9F0] w-full max-w-4xl rounded-3xl border border-amber-200/80 shadow-2xl flex flex-col overflow-hidden animate-pop">
+      <div class="bg-white border-b border-amber-200/80 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <h3 class="font-cute text-xl sm:text-2xl truncate">📸 <span id="album-owner">꼬마</span> 탐험대원의 경주 포토 앨범</h3>
-          <p class="text-xs text-rose-100">아이들이 직접 찍어 올린 유적지 사진이 폴라로이드로 모여요!</p>
+          <h3 class="font-cute text-lg sm:text-xl text-stone-800 truncate">📸 <span id="album-owner">꼬마</span> 탐험대원의 포토북</h3>
+          <p class="text-xs text-stone-500">아이들이 직접 찍어 올린 유적지 사진이 폴라로이드로 모여요.</p>
         </div>
-        <button id="close-album-modal" type="button" class="w-11 h-11 shrink-0 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xl font-bold">✕</button>
+        <button id="close-album-modal" type="button" class="w-10 h-10 shrink-0 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center text-lg font-bold">✕</button>
       </div>
 
-      <div id="album-body" class="modal-scroll p-4 sm:p-6 overflow-y-auto flex-1"></div>
+      <div id="album-body" class="modal-scroll p-4 sm:p-5 overflow-y-auto flex-1"></div>
 
-      <div class="bg-rose-50 border-t border-rose-200 px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div id="album-summary" class="text-xs sm:text-sm font-bold text-rose-800">사진 0장 수집 완료</div>
-        <button id="btn-download-collage" type="button" class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+      <div class="bg-white border-t border-amber-200/80 px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div id="album-summary" class="text-xs sm:text-sm font-bold text-stone-700">사진 0장 수집 완료</div>
+        <button id="btn-download-collage" type="button" class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
           💾 기념 사진첩 이미지 저장
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 부모님 전용 메뉴 모달 (PIN 9431 보호) -->
+  <!-- 부모님 전용 메뉴 모달 (PIN 9431 보호 · 소리/앱설치 설정 포함) -->
   <div id="parents-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5">
-    <div class="modal-sheet bg-white w-full max-w-3xl rounded-3xl border-4 border-slate-600 shadow-2xl flex flex-col overflow-hidden animate-pop">
-      <div class="bg-slate-700 text-white px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+    <div class="modal-sheet bg-white w-full max-w-3xl rounded-3xl border border-slate-300 shadow-2xl flex flex-col overflow-hidden animate-pop">
+      <div class="bg-slate-800 text-white px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <h3 class="font-cute text-xl sm:text-2xl truncate">👨‍👩‍👧 부모님 전용 메뉴</h3>
-          <p class="text-xs text-slate-300">정답지·선물 금액·간식 미션·초기화를 안전하게 관리해요</p>
+          <h3 class="font-cute text-lg sm:text-xl truncate">🔒 부모님 전용 메뉴</h3>
+          <p class="text-xs text-slate-300">정답지·선물·간식·소리·앱 설치를 안전하게 관리해요</p>
         </div>
-        <button id="close-parents-modal" type="button" class="w-11 h-11 shrink-0 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xl font-bold">✕</button>
+        <button id="close-parents-modal" type="button" class="w-10 h-10 shrink-0 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg font-bold">✕</button>
+      </div>
+      <!-- 잠금 해제 후 표시되는 앱 설정 바 (소리 켜기/끄기 + 앱 설치) -->
+      <div id="parents-settings-bar" class="hidden bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-sound" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label">소리 켜짐</span>
+          </button>
+          <button id="btn-install-pwa" type="button" disabled class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:bg-slate-200 disabled:text-slate-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <span>📲</span>
+            <span>앱 설치</span>
+          </button>
+        </div>
+        <span id="install-status-text" class="text-[11px] text-slate-500 font-medium">브라우저 메뉴에서 홈 화면에 추가할 수 있어요</span>
       </div>
       <div id="parents-tabs" class="hidden grid grid-cols-3 gap-1.5 bg-slate-100 p-2 border-b border-slate-200">
         <button type="button" data-parent-tab="answers" class="parents-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition min-h-[40px]">📖 정답지</button>
         <button type="button" data-parent-tab="gifts" class="parents-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition min-h-[40px]">🎁 선물 설정</button>
         <button type="button" data-parent-tab="snacks" class="parents-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition min-h-[40px]">🍡 간식 관리</button>
       </div>
-      <div id="parents-body" class="modal-scroll p-4 sm:p-6 overflow-y-auto space-y-3 flex-1 text-sm"></div>
+      <div id="parents-body" class="modal-scroll p-4 sm:p-5 overflow-y-auto space-y-3 flex-1 text-sm"></div>
       <div id="parents-footer" class="hidden bg-slate-50 border-t border-slate-200 px-4 py-2.5 flex items-center justify-between gap-2">
         <span class="text-[11px] sm:text-xs text-slate-500 font-medium">💾 변경 사항은 자동으로 저장돼요</span>
         <button id="btn-parents-reset" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition shrink-0 min-h-[36px]">🧹 기록 초기화</button>
@@ -415,53 +397,57 @@
 
   <!-- 도장판 모달 -->
   <div id="stamp-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5">
-    <div class="modal-sheet bg-[#FFFDF9] w-full max-w-2xl rounded-3xl border-4 border-pink-300 shadow-2xl flex flex-col overflow-hidden animate-pop">
-      <div class="bg-gradient-to-r from-pink-500 to-rose-400 text-white px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+    <div class="modal-sheet bg-[#FFF9F0] w-full max-w-2xl rounded-3xl border border-amber-200/80 shadow-2xl flex flex-col overflow-hidden animate-pop">
+      <div class="bg-white border-b border-amber-200/80 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <h3 class="font-cute text-xl sm:text-2xl truncate">🏅 <span id="stamp-owner">꼬마</span> 탐험대원의 경주 도장판</h3>
-          <p class="text-xs text-pink-100">각 유적지 미션을 완료하고 부모님 확인 도장을 받아보세요!</p>
+          <h3 class="font-cute text-lg sm:text-xl text-stone-800 truncate">🏅 <span id="stamp-owner">꼬마</span> 탐험대원의 도장판</h3>
+          <p class="text-xs text-stone-500">★ 금별(1차 정답) · 🏅 참여 도장(재도전 정답)을 모아보세요!</p>
         </div>
-        <button id="close-stamp-modal" type="button" class="w-11 h-11 shrink-0 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xl font-bold">✕</button>
+        <button id="close-stamp-modal" type="button" class="w-10 h-10 shrink-0 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center text-lg font-bold">✕</button>
       </div>
-      <div id="stamp-body" class="modal-scroll p-4 sm:p-6 overflow-y-auto grid grid-cols-3 sm:grid-cols-5 gap-3 flex-1"></div>
+      <div class="bg-amber-50/70 border-b border-amber-200/80 px-4 sm:px-5 py-2.5 flex items-center gap-2">
+        <button id="btn-stamp-open-gifts" type="button" class="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-amber-200/80 hover:bg-amber-50 text-stone-700 text-xs font-bold transition">
+          🎁 선물 지갑 열기
+        </button>
+        <button id="btn-stamp-open-snacks" type="button" class="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-amber-200/80 hover:bg-amber-50 text-stone-700 text-xs font-bold transition">
+          🍡 간식 미션 열기
+        </button>
+      </div>
+      <div id="stamp-body" class="modal-scroll p-4 sm:p-5 overflow-y-auto grid grid-cols-3 sm:grid-cols-5 gap-2.5 flex-1"></div>
     </div>
   </div>
 
   <!-- 초기화 확인 모달 -->
   <div id="reset-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl border-4 border-amber-300 p-6 text-center space-y-4 shadow-2xl animate-pop">
+    <div class="bg-white w-full max-w-sm rounded-3xl border border-amber-200/80 p-6 text-center space-y-4 shadow-2xl animate-pop">
       <div class="text-4xl">🧹</div>
       <h3 class="font-cute text-xl text-stone-800">탐험 기록을 새로 시작할까요?</h3>
       <p class="text-sm text-stone-600">지금까지 모은 별, 도장, 올린 사진과 보너스 글이 모두 지워져요.</p>
       <div class="flex gap-2 justify-center pt-2">
-        <button id="cancel-reset" type="button" class="px-5 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold text-sm">아니오, 유지할래요</button>
-        <button id="confirm-reset" type="button" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm">네, 새로 할래요</button>
+        <button id="cancel-reset" type="button" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm">아니오, 유지할래요</button>
+        <button id="confirm-reset" type="button" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm">네, 새로 할래요</button>
       </div>
     </div>
   </div>
 
-  <!-- 모바일 하단 빠른 탭 독 -->
-  <nav id="mobile-bottom-nav" aria-label="모바일 빠른 메뉴" class="mobile-bottom-nav fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t-2 border-amber-200 sm:hidden shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
-    <div class="grid grid-cols-4 px-1.5 py-1.5 gap-1">
-      <button id="btn-gifts-dock" type="button" class="flex flex-col items-center justify-center py-1 px-1 rounded-2xl hover:bg-emerald-50 active:scale-95 transition min-w-0">
-        <span class="text-lg leading-none">🎁</span>
-        <span class="text-[11px] font-bold text-emerald-800 mt-0.5 leading-tight">선물</span>
-        <span id="gift-badge-won-mobile" class="mt-0.5 px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold leading-none max-w-full truncate">0원</span>
+  <!-- 하단 고정 4탭바 (모바일 기본 + 데스크톱 깔끔한 중앙 정렬) -->
+  <nav id="mobile-bottom-nav" aria-label="하단 메뉴" class="mobile-bottom-nav fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-amber-200/80 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+    <div class="max-w-5xl mx-auto grid grid-cols-4 px-2 py-1.5 gap-1">
+      <button id="tab-home" type="button" class="bottom-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-amber-50 text-amber-700 active:scale-95 transition min-w-0">
+        <span class="text-lg leading-none">🏠</span>
+        <span class="text-[11px] font-bold mt-1 leading-tight">탐험 홈</span>
       </button>
-      <button id="btn-snacks-dock" type="button" class="flex flex-col items-center justify-center py-1 px-1 rounded-2xl hover:bg-orange-50 active:scale-95 transition min-w-0">
-        <span class="text-lg leading-none">🍡</span>
-        <span class="text-[11px] font-bold text-orange-800 mt-0.5 leading-tight">간식</span>
-        <span id="snack-badge-count-mobile" class="mt-0.5 px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold leading-none">0/6</span>
-      </button>
-      <button id="btn-album-dock" type="button" class="flex flex-col items-center justify-center py-1 px-1 rounded-2xl hover:bg-rose-50 active:scale-95 transition min-w-0">
-        <span class="text-lg leading-none">📸</span>
-        <span class="text-[11px] font-bold text-rose-800 mt-0.5 leading-tight">앨범</span>
-        <span id="photo-badge-count-mobile" class="mt-0.5 px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold leading-none">0장</span>
-      </button>
-      <button id="btn-stamp-dock" type="button" class="flex flex-col items-center justify-center py-1 px-1 rounded-2xl hover:bg-pink-50 active:scale-95 transition min-w-0">
+      <button id="tab-stamp" type="button" class="bottom-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:bg-amber-50/60 active:scale-95 transition min-w-0 relative">
         <span class="text-lg leading-none">🏅</span>
-        <span class="text-[11px] font-bold text-pink-800 mt-0.5 leading-tight">도장판</span>
-        <span id="stamp-badge-count-mobile" class="mt-0.5 px-1.5 py-0.5 rounded-full bg-pink-100 text-pink-800 text-[10px] font-bold leading-none">0/15</span>
+        <span class="text-[11px] font-bold mt-1 leading-tight">도장판 <span id="stamp-badge-count-mobile" class="text-[10px] text-amber-600">0/15</span></span>
+      </button>
+      <button id="tab-album" type="button" class="bottom-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:bg-amber-50/60 active:scale-95 transition min-w-0">
+        <span class="text-lg leading-none">📸</span>
+        <span class="text-[11px] font-bold mt-1 leading-tight">포토북 <span id="photo-badge-count-mobile" class="text-[10px] text-amber-600">0</span></span>
+      </button>
+      <button id="tab-parents" type="button" class="bottom-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:bg-amber-50/60 active:scale-95 transition min-w-0">
+        <span class="text-lg leading-none">🔒</span>
+        <span class="text-[11px] font-bold mt-1 leading-tight">부모님</span>
       </button>
     </div>
   </nav>
@@ -1037,6 +1023,89 @@
       snackList: null  // 부모님이 수정/추가한 간식 목록 (null이면 기본 SNACKS 사용)
     };
     let currentPlaceId = null;
+    let currentMissionStep = 1; // 1: 찾기, 2: 퀴즈1, 3: 퀴즈2, 4: 포토타임, 5: 완료
+    let quizCooldownSec = 0;
+    let quizCooldownTimer = null;
+    let quizCooldownKey = null;
+
+    function clearQuizCooldown() {
+      if (quizCooldownTimer) {
+        clearInterval(quizCooldownTimer);
+        quizCooldownTimer = null;
+      }
+      quizCooldownSec = 0;
+      quizCooldownKey = null;
+    }
+
+    // 부모님 확인 2초 꾹 누르기 헬퍼 (pointerdown/touchstart/mousedown 지원)
+    function attachHoldButton(btn, durationMs = 2000, onComplete = () => {}) {
+      if (!btn) return;
+      btn.classList.add("hold-btn");
+      let fill = btn.querySelector(".hold-btn-fill");
+      if (!fill) {
+        fill = document.createElement("span");
+        fill.className = "hold-btn-fill bg-amber-400/35";
+        btn.prepend(fill);
+      }
+
+      let rafId = null;
+      let startTime = 0;
+      let active = false;
+
+      const resetFill = () => {
+        active = false;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        fill.style.width = "0%";
+      };
+
+      const step = (now) => {
+        if (!active) return;
+        const elapsed = now - startTime;
+        const pct = Math.min(100, (elapsed / durationMs) * 100);
+        fill.style.width = pct + "%";
+        if (elapsed >= durationMs) {
+          resetFill();
+          onComplete();
+          return;
+        }
+        rafId = requestAnimationFrame(step);
+      };
+
+      const startHold = (ev) => {
+        if (btn.disabled) return;
+        if (ev.type === "mousedown" && ev.button !== 0) return;
+        if (active) return;
+        active = true;
+        startTime = performance.now();
+        fill.style.width = "0%";
+        rafId = requestAnimationFrame(step);
+      };
+
+      const cancelHold = () => {
+        if (active) {
+          resetFill();
+        }
+      };
+
+      btn.addEventListener("contextmenu", (ev) => ev.preventDefault());
+      if (window.PointerEvent) {
+        btn.addEventListener("pointerdown", startHold);
+        btn.addEventListener("pointerup", cancelHold);
+        btn.addEventListener("pointerleave", cancelHold);
+        btn.addEventListener("pointercancel", cancelHold);
+      } else {
+        btn.addEventListener("touchstart", startHold, { passive: true });
+        btn.addEventListener("touchend", cancelHold);
+        btn.addEventListener("touchcancel", cancelHold);
+        btn.addEventListener("mousedown", startHold);
+        btn.addEventListener("mouseup", cancelHold);
+        btn.addEventListener("mouseleave", cancelHold);
+      }
+      btn.addEventListener("blur", cancelHold);
+    }
 
     let audioCtx = null;
     function getAudioCtx() {
@@ -1269,27 +1338,71 @@
           found: false,
           q0: null,
           q1: null,
+          q0Wrong: [],
+          q1Wrong: [],
+          q0Status: null, // null | "gold" | "stamp"
+          q1Status: null, // null | "gold" | "stamp"
           photoDone: false,
           photoData: null,
           parentStamp: false,
           bonus: ""
         };
       }
-      return state.progress[id];
+      const p = state.progress[id];
+      if (!Array.isArray(p.q0Wrong)) p.q0Wrong = [];
+      if (!Array.isArray(p.q1Wrong)) p.q1Wrong = [];
+      if (p.q0Status === undefined) p.q0Status = null;
+      if (p.q1Status === undefined) p.q1Status = null;
+
+      // 기존 저장 데이터 마이그레이션: 이미 정답인데 status가 없으면 금별("gold")로 자동 호환
+      const place = PLACES.find((pl) => pl.id === Number(id));
+      if (place) {
+        if (p.q0 === place.quizzes[0].answer && !p.q0Status) {
+          p.q0Status = "gold";
+        }
+        if (p.q1 === place.quizzes[1].answer && !p.q1Status) {
+          p.q1Status = "gold";
+        }
+      }
+      return p;
+    }
+
+    function getPlaceRewards(place) {
+      const p = getPlaceProgress(place.id);
+      const q0Status = p.q0Status;
+      const q1Status = p.q1Status;
+      const photoStar = Boolean(p.photoDone || p.photoData || p.parentStamp);
+      const goldStars = (q0Status === "gold" ? 1 : 0) + (q1Status === "gold" ? 1 : 0) + (photoStar ? 1 : 0);
+      const stamps = (q0Status === "stamp" ? 1 : 0) + (q1Status === "stamp" ? 1 : 0);
+      return {
+        q0Status,
+        q1Status,
+        photoStar,
+        goldStars,
+        stamps,
+        totalEarned: goldStars + stamps
+      };
     }
 
     function getPlaceStars(place) {
-      const p = getPlaceProgress(place.id);
-      let stars = 0;
-      if (p.q0 === place.quizzes[0].answer) stars += 1;
-      if (p.q1 === place.quizzes[1].answer) stars += 1;
-      if (p.photoDone || p.photoData || p.parentStamp) stars += 1;
-      return stars;
+      return getPlaceRewards(place).goldStars;
+    }
+
+    function renderStarSlotsHtml(place) {
+      const r = getPlaceRewards(place);
+      const slot = (status) => {
+        if (status === "gold") return `<span class="text-amber-500" title="금별">★</span>`;
+        if (status === "stamp") return `<span class="text-amber-600 text-xs" title="참여 도장">🏅</span>`;
+        return `<span class="text-stone-300">☆</span>`;
+      };
+      return `${slot(r.q0Status)}${slot(r.q1Status)}${slot(r.photoStar ? "gold" : null)}`;
     }
 
     function isPlaceCompleted(place) {
       const p = getPlaceProgress(place.id);
-      return p.found && p.q0 === place.quizzes[0].answer && p.q1 === place.quizzes[1].answer && p.parentStamp;
+      const q0Solved = p.q0Status === "gold" || p.q0Status === "stamp";
+      const q1Solved = p.q1Status === "gold" || p.q1Status === "stamp";
+      return Boolean(p.found && q0Solved && q1Solved && p.parentStamp);
     }
 
     function showToast(msg) {
@@ -1361,13 +1474,16 @@
 
     function updateHeaderStats() {
       let completed = 0;
-      let totalStars = 0;
+      let totalGoldStars = 0;
+      let totalStamps = 0;
       let totalPhotos = 0;
       let totalSnacks = 0;
       PLACES.forEach((place) => {
         const p = getPlaceProgress(place.id);
+        const r = getPlaceRewards(place);
         if (isPlaceCompleted(place)) completed += 1;
-        totalStars += getPlaceStars(place);
+        totalGoldStars += r.goldStars;
+        totalStamps += r.stamps;
         if (p.photoData) totalPhotos += 1;
       });
       const activeSnacks = getActiveSnacks();
@@ -1375,13 +1491,19 @@
         if (getSnackProgress(sn.id).eaten) totalSnacks += 1;
       });
 
-      document.getElementById("completed-count").textContent = completed;
-      document.getElementById("star-count").textContent = totalStars;
-      document.getElementById("photo-count").textContent = totalPhotos;
-      document.getElementById("photo-badge-count").textContent = totalPhotos;
-      document.getElementById("snack-count").textContent = totalSnacks;
-      document.getElementById("snack-total-count").textContent = activeSnacks.length;
-      document.getElementById("snack-badge-count").textContent = totalSnacks;
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText("header-star-count", totalGoldStars);
+      setText("header-stamp-count", totalStamps);
+      setText("completed-count", completed);
+      setText("star-count", totalGoldStars);
+      setText("stamp-count", totalStamps);
+      setText("photo-count", totalPhotos);
+      setText("snack-count", totalSnacks);
+      setText("snack-total-count", activeSnacks.length);
 
       let totalGiftWon = 0;
       PLACES.forEach((place) => {
@@ -1390,39 +1512,34 @@
         }
       });
       const wonStr = totalGiftWon.toLocaleString("ko-KR") + "원";
-      document.getElementById("gift-won-count").textContent = wonStr;
-      document.getElementById("gift-badge-won").textContent = wonStr;
-
-      // 모바일 하단 독 배지 동기화
-      const giftMobile = document.getElementById("gift-badge-won-mobile");
-      if (giftMobile) giftMobile.textContent = wonStr;
-      const snackMobile = document.getElementById("snack-badge-count-mobile");
-      if (snackMobile) snackMobile.textContent = `${totalSnacks}/${activeSnacks.length}`;
-      const photoMobile = document.getElementById("photo-badge-count-mobile");
-      if (photoMobile) photoMobile.textContent = `${totalPhotos}장`;
-      const stampMobile = document.getElementById("stamp-badge-count-mobile");
-      if (stampMobile) stampMobile.textContent = `${completed}/${PLACES.length}`;
+      setText("gift-won-count", wonStr);
+      setText("gift-badge-won", wonStr);
+      setText("photo-badge-count-mobile", totalPhotos);
+      setText("stamp-badge-count-mobile", `${completed}/${PLACES.length}`);
 
       const pct = Math.round((completed / PLACES.length) * 100);
-      document.getElementById("progress-bar").style.width = pct + "%";
+      const bar = document.getElementById("progress-bar");
+      if (bar) bar.style.width = pct + "%";
 
       const rankEl = document.getElementById("rank-badge");
-      if (completed >= 12) {
-        rankEl.textContent = "👑 전설의 경주 마스터";
-        rankEl.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold";
-      } else if (completed >= 6) {
-        rankEl.textContent = "🧭 똑똑한 신라 박사";
-        rankEl.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold";
-      } else if (completed >= 1) {
-        rankEl.textContent = "🎒 신나는 탐험대원";
-        rankEl.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold";
-      } else {
-        rankEl.textContent = "🌱 새싹 탐험가";
-        rankEl.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold";
+      if (rankEl) {
+        if (completed >= 12) {
+          rankEl.textContent = "👑 전설의 경주 마스터";
+          rankEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold";
+        } else if (completed >= 6) {
+          rankEl.textContent = "🧭 똑똑한 신라 박사";
+          rankEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold";
+        } else if (completed >= 1) {
+          rankEl.textContent = "🎒 신나는 탐험대원";
+          rankEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold";
+        } else {
+          rankEl.textContent = "🌱 새싹 탐험가";
+          rankEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold";
+        }
       }
 
-      document.getElementById("sound-icon").textContent = state.soundOn ? "🔊" : "🔇";
-      document.getElementById("sound-label").textContent = state.soundOn ? "소리 켜짐" : "소리 꺼짐";
+      setText("sound-icon", state.soundOn ? "🔊" : "🔇");
+      setText("sound-label", state.soundOn ? "소리 켜짐" : "소리 꺼짐");
     }
 
     function getFilteredPlaces() {
@@ -1441,63 +1558,43 @@
       const grid = document.getElementById("places-grid");
       const filtered = getFilteredPlaces();
 
+      const winterNote = document.getElementById("winter-course-note");
+      if (winterNote) {
+        winterNote.classList.toggle("hidden", state.activeZone !== "winter");
+      }
+
       grid.innerHTML = filtered.map((place) => {
         const p = getPlaceProgress(place.id);
-        const stars = getPlaceStars(place);
+        const r = getPlaceRewards(place);
         const done = isPlaceCompleted(place);
 
         const envClass = place.env === "실내"
-          ? "bg-rose-100 text-rose-800"
-          : (place.env === "실내+야외" ? "bg-emerald-100 text-emerald-800" : "bg-sky-100 text-sky-800");
-        const timeClass = place.timeSlot.includes("저녁")
-          ? "bg-indigo-100 text-indigo-800"
-          : "bg-amber-100 text-amber-800";
+          ? "bg-amber-50 text-amber-800 border border-amber-200/80"
+          : (place.env === "실내+야외" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-stone-100 text-stone-600 border border-stone-200");
 
         return `
-          <article class="bg-white rounded-3xl border-2 ${done ? "border-emerald-300" : "border-amber-200"} overflow-hidden card-shadow hover:-translate-y-1 transition flex flex-col">
-            <div class="bg-gradient-to-r ${place.color} p-4 text-white flex items-center justify-between gap-2">
+          <button type="button" data-open-id="${place.id}" class="place-card-btn open-place-btn w-full text-left bg-white rounded-2xl border ${done ? "border-emerald-300 bg-emerald-50/20" : "border-amber-200/80"} p-4 card-shadow hover:border-amber-400 active:scale-[0.99] transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
-                <span class="text-3xl bg-white/25 w-11 h-11 rounded-2xl flex items-center justify-center shrink-0">${place.emoji}</span>
+                <span class="text-2xl w-11 h-11 rounded-2xl bg-[#FFF9F0] border border-amber-200/80 flex items-center justify-center shrink-0">${place.emoji}</span>
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-white/90 truncate">${place.chapter} · ${place.zone}</div>
-                  <h3 class="font-cute text-xl truncate">${place.name}</h3>
+                  <div class="text-[11px] font-bold text-stone-400">${place.chapter}</div>
+                  <h3 class="font-cute text-lg text-stone-800 truncate">${place.name}</h3>
                 </div>
               </div>
-              ${done ? `<span class="px-2.5 py-1 rounded-full bg-white text-emerald-700 text-xs font-bold shrink-0">도장 쾅!</span>` : ""}
+              ${done
+                ? `<span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold shrink-0">완료</span>`
+                : `<span class="text-stone-300 text-lg leading-none shrink-0 mt-1">›</span>`}
             </div>
 
-            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
-              <div class="space-y-2">
-                <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
-                  <span class="px-2 py-0.5 rounded-full ${envClass}">${place.envBadge}</span>
-                  <span class="px-2 py-0.5 rounded-full ${timeClass}">${place.timeSlot}</span>
-                  ${p.photoData ? `<span class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">📸 사진 등록됨</span>` : ""}
-                </div>
-                <div class="text-sm font-bold text-amber-700">🎯 ${place.subtitle}</div>
-                <p class="text-xs text-stone-600 line-clamp-2">${place.findMission}</p>
-                <div class="inline-flex items-center gap-1.5 max-w-full px-2.5 py-1 rounded-xl ${done ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-amber-50 text-amber-900 border border-amber-200"} text-xs font-bold">
-                  <span class="shrink-0">🎁</span>
-                  <span class="truncate">${done ? "획득 완료! " : "클리어 선물: "}${getGiftInfo(place.id).title}</span>
-                </div>
-              </div>
-
-              ${p.photoData ? `
-                <div class="rounded-xl overflow-hidden border border-amber-200 h-28 bg-stone-100">
-                  <img src="${p.photoData}" alt="${place.name} 탐험 사진" class="w-full h-full object-cover" />
-                </div>
-              ` : ""}
-
-              <div class="flex items-center justify-between pt-2 border-t border-amber-100">
-                <div class="flex items-center gap-1 text-sm font-bold text-amber-500">
-                  ${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}
-                  <span class="text-xs text-stone-500 ml-1">${stars}/3</span>
-                </div>
-                <button type="button" data-open-id="${place.id}" class="open-place-btn min-h-[44px] px-4 py-2 rounded-full ${done ? "bg-emerald-500 hover:bg-emerald-600" : "bg-amber-500 hover:bg-amber-600"} text-white text-xs sm:text-sm font-bold transition shadow-sm">
-                  ${done ? "다시 보기" : "미션 출발!"}
-                </button>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-100/80">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${envClass}">${place.envBadge}</span>
+              <div class="flex items-center gap-1.5 text-sm font-bold">
+                <span class="tracking-tight">${renderStarSlotsHtml(place)}</span>
+                <span class="text-[11px] text-stone-500">★${r.goldStars}${r.stamps > 0 ? ` · 🏅${r.stamps}` : ""}${p.photoData ? " · 📸" : ""}</span>
               </div>
             </div>
-          </article>
+          </button>
         `;
       }).join("");
 
@@ -1505,220 +1602,365 @@
         btn.addEventListener("click", () => {
           const id = Number(btn.getAttribute("data-open-id"));
           playTone("pop");
-          openMissionModal(id);
+          openMissionModal(id, 1);
         });
       });
 
       document.querySelectorAll(".zone-btn").forEach((btn) => {
         const z = btn.getAttribute("data-zone");
         if (z === state.activeZone) {
-          btn.className = "zone-btn shrink-0 whitespace-nowrap min-h-[40px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-sm transition";
+          btn.className = "zone-btn shrink-0 whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-600 text-white shadow-sm transition";
         } else {
-          btn.className = "zone-btn shrink-0 whitespace-nowrap min-h-[40px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200 hover:bg-amber-50 transition";
+          btn.className = "zone-btn shrink-0 whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200/80 hover:bg-amber-50 transition";
         }
       });
     }
 
-    function openMissionModal(placeId) {
+    function openMissionModal(placeId, startStep = 1) {
+      clearQuizCooldown();
       currentPlaceId = placeId;
+      currentMissionStep = Math.max(1, Math.min(5, startStep));
       const modal = document.getElementById("mission-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       renderMissionModal();
+      const body = document.getElementById("modal-body");
+      if (body) body.scrollTop = 0;
+    }
+
+    function goToMissionStep(step) {
+      clearQuizCooldown();
+      currentMissionStep = Math.max(1, Math.min(5, step));
+      renderMissionModal();
+      const body = document.getElementById("modal-body");
+      if (body) body.scrollTop = 0;
+    }
+
+    function closeMissionModal() {
+      clearQuizCooldown();
+      const modal = document.getElementById("mission-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+      updateHeaderStats();
+      renderPlacesGrid();
+    }
+
+    function startQuizCooldown(placeId, qIdx) {
+      clearQuizCooldown();
+      quizCooldownSec = 3;
+      quizCooldownKey = `${placeId}-${qIdx}`;
+      quizCooldownTimer = setInterval(() => {
+        quizCooldownSec -= 1;
+        if (quizCooldownSec <= 0) {
+          clearQuizCooldown();
+          renderMissionModal();
+        } else {
+          const msgEl = document.getElementById("quiz-cooldown-msg");
+          if (msgEl) {
+            msgEl.textContent = `⏳ 다시 생각해 보자! (${quizCooldownSec}초 후 다시 도전)`;
+          }
+        }
+      }, 1000);
     }
 
     function renderMissionModal() {
       const place = PLACES.find((p) => p.id === currentPlaceId);
       if (!place) return;
       const p = getPlaceProgress(place.id);
-      const stars = getPlaceStars(place);
-      const explorer = state.explorerName.trim() || "꼬마";
+      const r = getPlaceRewards(place);
+      const gift = getGiftInfo(place.id);
+      const unlocked = isPlaceCompleted(place);
 
       document.getElementById("modal-emoji").textContent = place.emoji;
-      document.getElementById("modal-zone").textContent = `${place.envBadge} · ${place.timeSlot} · 탐험대원: ${explorer}`;
-      document.getElementById("modal-title").textContent = `${place.chapter}. ${place.name} : ${place.subtitle}`;
-      document.getElementById("modal-status-text").textContent = `⭐ 별 ${stars} / 3 획득`;
+      document.getElementById("modal-title").textContent = `${place.chapter}. ${place.name}`;
+      document.getElementById("modal-gift-hint").textContent = unlocked
+        ? `🎉 ${gift.title} (${gift.amount.toLocaleString("ko-KR")}원) 획득 완료!`
+        : `🎁 클리어 선물: ${gift.title} (${gift.amount.toLocaleString("ko-KR")}원)`;
+      document.getElementById("modal-status-text").textContent = `★ ${r.goldStars} · 🏅 ${r.stamps}`;
+
+      const stepMeta = {
+        1: { label: "1 / 4 · 눈으로 찾기", pct: 25 },
+        2: { label: "2 / 4 · 퀴즈 1", pct: 50 },
+        3: { label: "3 / 4 · 퀴즈 2", pct: 75 },
+        4: { label: "4 / 4 · 포토 타임", pct: 100 },
+        5: { label: "완료 · 탐험 완료!", pct: 100 }
+      }[currentMissionStep];
+
+      document.getElementById("modal-step-label").textContent = stepMeta.label;
+      document.getElementById("modal-step-bar").style.width = stepMeta.pct + "%";
 
       const body = document.getElementById("modal-body");
 
-      const renderQuizBlock = (qIndex, missionNum) => {
+      const renderQuizStep = (qIndex) => {
         const q = place.quizzes[qIndex];
-        const chosen = qIndex === 0 ? p.q0 : p.q1;
-        const isCorrect = chosen === q.answer;
+        const wrongArr = qIndex === 0 ? p.q0Wrong : p.q1Wrong;
+        const status = qIndex === 0 ? p.q0Status : p.q1Status;
+        const isSolved = status === "gold" || status === "stamp";
+        const isCoolingDown = quizCooldownSec > 0 && quizCooldownKey === `${place.id}-${qIndex}`;
 
         return `
-          <div class="bg-white rounded-2xl border-2 ${chosen === null ? "border-amber-200" : (isCorrect ? "border-emerald-300" : "border-rose-300")} p-4 space-y-3 shadow-sm">
+          <div class="bg-white rounded-3xl border border-amber-200/80 p-5 space-y-4 card-shadow">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">미션 ${missionNum} · 퀴즈</span>
-              ${isCorrect ? `<span class="text-xs font-bold text-emerald-600">⭐ 정답! 별 1개 획득</span>` : ""}
+              <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold">
+                ${qIndex === 0 ? "2 / 4 · 퀴즈 1" : "3 / 4 · 퀴즈 2"}
+              </span>
+              ${status === "gold" ? `<span class="text-xs font-bold text-emerald-600">⭐ 금별 획득!</span>` : ""}
+              ${status === "stamp" ? `<span class="text-xs font-bold text-amber-600">🏅 참여 도장 획득!</span>` : ""}
             </div>
-            <p class="font-bold text-stone-800 text-sm sm:text-base leading-relaxed">${q.question}</p>
-            <div class="grid grid-cols-1 ${q.options.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"} gap-2">
+
+            <p class="font-bold text-stone-800 text-base sm:text-lg leading-relaxed">${q.question}</p>
+
+            <div class="flex flex-col gap-3">
               ${q.options.map((opt, idx) => {
-                let cls = "bg-amber-50 hover:bg-amber-100 border-amber-200 text-stone-800";
-                if (chosen !== null) {
+                const isWrongTried = wrongArr.includes(idx);
+                let cls = "bg-[#FFF9F0] hover:bg-amber-50 border-amber-200/80 text-stone-800";
+                let isDisabled = false;
+                let prefix = "";
+
+                if (isSolved) {
+                  // 정답 후 모든 선택지 완전 잠금
+                  isDisabled = true;
                   if (idx === q.answer) {
-                    cls = "bg-emerald-500 border-emerald-600 text-white";
-                  } else if (idx === chosen) {
-                    cls = "bg-rose-400 border-rose-500 text-white";
+                    cls = "bg-emerald-600 border-emerald-600 text-white";
+                    prefix = "✓ ";
+                  } else if (isWrongTried) {
+                    cls = "bg-stone-100 border-stone-200 text-stone-400 line-through";
+                    prefix = "✕ ";
                   } else {
-                    cls = "bg-stone-100 border-stone-200 text-stone-400";
+                    cls = "bg-stone-50 border-stone-200 text-stone-400";
+                  }
+                } else {
+                  // 오답 시 정답 스포일러 절대 금지! 오답 버튼만 비활성화, 쿨다운 중엔 전체 비활성화
+                  if (isWrongTried) {
+                    isDisabled = true;
+                    cls = "bg-rose-50 border-rose-200 text-rose-400 line-through cursor-not-allowed";
+                    prefix = "✕ ";
+                  } else if (isCoolingDown) {
+                    isDisabled = true;
+                    cls = "bg-stone-100 border-stone-200 text-stone-400 cursor-not-allowed";
                   }
                 }
+
                 return `
-                  <button type="button" data-q="${qIndex}" data-opt="${idx}" class="quiz-opt-btn min-h-[48px] px-3 py-3 rounded-xl border-2 text-xs sm:text-sm font-bold transition text-center ${cls}">
-                    ${opt}
+                  <button type="button" data-q="${qIndex}" data-opt="${idx}" ${isDisabled ? "disabled" : ""} class="quiz-opt-btn w-full min-h-[52px] px-4 py-3 rounded-2xl border-2 text-sm sm:text-base font-bold transition text-left ${cls}">
+                    ${prefix}${opt}
                   </button>
                 `;
               }).join("")}
             </div>
-            ${chosen !== null ? `
-              <div class="p-3 rounded-xl text-xs sm:text-sm font-medium ${isCorrect ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}">
-                ${isCorrect ? "🎉 " + q.explain : "앗, 아쉽다! 다시 한 번 골라볼까요?"}
+
+            ${isSolved ? `
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 space-y-1.5">
+                <div class="text-xs font-bold">
+                  ${status === "gold" ? "⭐ 1차 시도에 성공! 금별 1개를 얻었어요!" : "🏅 끝까지 도전 성공! 참여 도장을 얻었어요!"}
+                </div>
+                <p class="text-xs sm:text-sm font-medium leading-relaxed">${q.explain}</p>
               </div>
-            ` : ""}
+            ` : (wrongArr.length > 0 || isCoolingDown ? `
+              <div id="quiz-cooldown-box" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-stone-700 space-y-1.5">
+                <div id="quiz-cooldown-msg" class="text-xs sm:text-sm font-bold text-rose-600">
+                  ${isCoolingDown ? `⏳ 다시 생각해 보자! (${quizCooldownSec}초 후 다시 도전)` : "🤔 다시 생각해 보자! 현장을 잘 살펴보고 골라봐요."}
+                </div>
+                <p class="text-xs text-stone-600 leading-relaxed">
+                  💡 <b>현장 힌트 (${place.subtitle}):</b> ${place.findMission}
+                </p>
+              </div>
+            ` : `
+              <p class="text-xs text-stone-500">💡 한 번에 맞히면 <b>금별(★)</b>, 다시 도전해 맞히면 <b>참여 도장(🏅)</b>을 받아요!</p>
+            `)}
           </div>
         `;
       };
 
-      body.innerHTML = `
-        <!-- 이 장소 클리어 선물 쿠폰 배너 -->
-        ${(() => {
-          const gift = getGiftInfo(place.id);
-          const unlocked = isPlaceCompleted(place);
-          return `
-            <div class="rounded-2xl border-2 ${unlocked ? "border-emerald-400 bg-emerald-50" : "border-dashed border-emerald-300 bg-emerald-50/50"} p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="text-2xl sm:text-3xl bg-white w-11 h-11 rounded-xl border border-emerald-200 flex items-center justify-center shrink-0">${unlocked ? gift.emoji : "🔒"}</span>
-                <div class="min-w-0">
-                  <div class="text-[11px] font-bold ${unlocked ? "text-emerald-700" : "text-stone-500"}">
-                    ${unlocked ? "🎉 미션 클리어! 선물 쿠폰이 열렸어요!" : "🎁 미션 1~4 + 부모님 도장 완료 시 획득!"}
-                  </div>
-                  <div class="font-cute text-base sm:text-lg text-emerald-900 truncate">${gift.title} (${gift.amount.toLocaleString("ko-KR")}원)</div>
-                </div>
-              </div>
-              <button id="btn-modal-open-gift" type="button" class="px-3 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shrink-0">
-                선물 지갑
+      if (currentMissionStep === 1) {
+        body.innerHTML = `
+          <div class="bg-white rounded-3xl border border-amber-200/80 p-5 space-y-4 card-shadow">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold">1 / 4 · 눈으로 찾기</span>
+              <span class="text-xs font-bold text-stone-500">${place.envBadge} · ${place.timeSlot}</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-sm font-bold text-amber-700">🎯 ${place.subtitle}</div>
+              <p class="font-bold text-stone-800 text-base sm:text-lg leading-relaxed">${place.findMission}</p>
+            </div>
+
+            <div class="flex flex-col gap-3 pt-1">
+              <button type="button" data-found="true" class="found-btn w-full min-h-[54px] px-4 py-3 rounded-2xl border-2 text-base font-bold transition ${p.found ? "bg-emerald-600 border-emerald-600 text-white" : "bg-[#FFF9F0] border-amber-200/80 text-stone-800 hover:bg-amber-50"}">
+                👀 찾았어요!
+              </button>
+              <button type="button" data-found="false" class="found-btn w-full min-h-[54px] px-4 py-3 rounded-2xl border-2 text-base font-bold transition ${!p.found ? "bg-stone-100 border-stone-300 text-stone-700" : "bg-white border-stone-200 text-stone-500 hover:bg-stone-50"}">
+                🔍 아직 찾는 중이에요
               </button>
             </div>
-          `;
-        })()}
 
-        <!-- 미션 1: 현장 찾기 -->
-        <div class="bg-white rounded-2xl border-2 ${p.found ? "border-emerald-300" : "border-amber-200"} p-4 space-y-3 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">미션 1 · 눈으로 찾기</span>
-            ${p.found ? `<span class="text-xs font-bold text-emerald-600">✅ 찾았어요!</span>` : ""}
+            ${p.found ? `
+              <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold">
+                ✅ 잘 찾았어요! 아래 '다음 미션으로'를 눌러 퀴즈에 도전해 보세요.
+              </div>
+            ` : ""}
           </div>
-          <p class="font-bold text-stone-800 text-sm sm:text-base">${place.findMission}</p>
-          <div class="flex gap-2">
-            <button type="button" data-found="true" class="found-btn flex-1 py-2.5 rounded-xl border-2 text-sm font-bold transition ${p.found ? "bg-emerald-500 border-emerald-600 text-white" : "bg-sky-50 border-sky-200 text-sky-900 hover:bg-sky-100"}">
-              👀 네, 찾았어요!
-            </button>
-            <button type="button" data-found="false" class="found-btn flex-1 py-2.5 rounded-xl border-2 text-sm font-bold transition ${!p.found ? "bg-stone-200 border-stone-300 text-stone-700" : "bg-white border-stone-200 text-stone-500 hover:bg-stone-50"}">
-              🔍 아직 찾는 중
-            </button>
-          </div>
-        </div>
+        `;
+      } else if (currentMissionStep === 2) {
+        body.innerHTML = renderQuizStep(0);
+      } else if (currentMissionStep === 3) {
+        body.innerHTML = renderQuizStep(1);
+      } else if (currentMissionStep === 4) {
+        body.innerHTML = `
+          <div class="bg-white rounded-3xl border border-amber-200/80 p-5 space-y-4 card-shadow">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold">4 / 4 · 포토 타임</span>
+              ${r.photoStar ? `<span class="text-xs font-bold text-emerald-600">⭐ 포토 금별 획득!</span>` : ""}
+            </div>
 
-        <!-- 미션 2 & 3: 퀴즈 -->
-        ${renderQuizBlock(0, 2)}
-        ${renderQuizBlock(1, 3)}
+            <p class="font-bold text-stone-800 text-base leading-relaxed">${place.photoMission}</p>
 
-        <!-- 미션 4: 직접 사진 찍어 올리기 & 부모님 확인 도장 -->
-        <div class="bg-white rounded-2xl border-2 ${p.parentStamp ? "border-pink-300" : "border-amber-200"} p-4 space-y-3 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-full bg-pink-100 text-pink-800 text-xs font-bold">미션 4 · 아이들이 직접 찍는 포토 타임</span>
-            ${p.photoDone || p.photoData ? `<span class="text-xs font-bold text-pink-600">📸 찰칵 완료!</span>` : ""}
-          </div>
-          <p class="font-bold text-stone-800 text-sm sm:text-base">${place.photoMission}</p>
-
-          <!-- 사진 업로드 / 촬영 영역 -->
-          <div class="bg-pink-50/70 rounded-2xl border-2 border-dashed border-pink-300 p-3.5 space-y-3">
-            ${p.photoData ? `
-              <div class="polaroid max-w-xs mx-auto text-center space-y-2">
-                <img src="${p.photoData}" alt="${place.name} 기념 사진" class="w-full max-h-56 object-cover rounded-xl" />
-                <div class="font-cute text-sm text-stone-700">${place.emoji} ${place.name}에서 찰칵!</div>
-                <div class="flex gap-2 justify-center">
-                  <label class="cursor-pointer px-3 py-1.5 rounded-full bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold transition">
-                    🔄 다시 찍기
+            <!-- 카메라 촬영 / 업로드 -->
+            <div class="bg-[#FFF9F0] rounded-2xl border-2 border-dashed border-amber-300 p-4 space-y-3">
+              ${p.photoData ? `
+                <div class="polaroid max-w-xs mx-auto text-center space-y-2">
+                  <img src="${p.photoData}" alt="${place.name} 기념 사진" class="w-full max-h-56 object-cover rounded-xl" />
+                  <div class="font-cute text-sm text-stone-700">${place.emoji} ${place.name}에서 찰칵!</div>
+                  <div class="flex gap-2 justify-center">
+                    <label class="cursor-pointer min-h-[38px] inline-flex items-center px-3 py-1.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+                      🔄 다시 찍기
+                      <input id="photo-upload-input" type="file" accept="image/*" capture="environment" class="hidden" />
+                    </label>
+                    <button id="btn-remove-photo" type="button" class="min-h-[38px] px-3 py-1.5 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-bold transition">
+                      🗑️ 지우기
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                <div class="text-center space-y-2.5 py-2">
+                  <div class="text-3xl">📷</div>
+                  <p class="text-xs text-stone-600 leading-relaxed">사진을 찍어 올리면 <b>자동으로 포토 금별</b>이 인정되고<br />포토북에 예쁘게 저장돼요!</p>
+                  <label class="inline-flex items-center justify-center gap-1.5 cursor-pointer min-h-[52px] px-5 py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-sm transition">
+                    <span>📸 카메라로 찍기 / 사진 고르기</span>
                     <input id="photo-upload-input" type="file" accept="image/*" capture="environment" class="hidden" />
                   </label>
-                  <button id="btn-remove-photo" type="button" class="px-3 py-1.5 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-bold transition">
-                    🗑️ 지우기
+                </div>
+              `}
+            </div>
+
+            <!-- 부모님 확인 (2초 꾹 누르기) -->
+            <div class="space-y-3 pt-1">
+              <p class="text-[11px] font-bold text-stone-500">🔒 아래 확인 버튼은 장난 클릭 방지를 위해 부모님이 2초 동안 꾹 눌러주세요.</p>
+
+              <button id="btn-photo-done" type="button" class="hold-btn w-full min-h-[52px] py-3 px-4 rounded-2xl border-2 text-sm font-bold transition ${p.photoDone ? "bg-emerald-50 border-emerald-400 text-emerald-800" : "bg-white border-amber-200/80 text-stone-700 hover:bg-amber-50"}">
+                <span class="hold-btn-fill ${p.photoDone ? "bg-emerald-300/40" : "bg-amber-300/45"}"></span>
+                <span class="hold-btn-label">${p.photoDone ? "✅ 사진 미션 체크 완료 (해제: 2초 꾹)" : "📷 사진 찍었어요 · 체크만 하기 (부모님 2초 꾹)"}</span>
+              </button>
+
+              <button id="btn-parent-stamp" type="button" class="hold-btn w-full min-h-[54px] py-3 px-4 rounded-2xl border-2 text-sm sm:text-base font-bold transition ${p.parentStamp ? "bg-emerald-600 border-emerald-600 text-white" : "bg-amber-50 border-amber-400 text-amber-900 hover:bg-amber-100"}">
+                <span class="hold-btn-fill ${p.parentStamp ? "bg-white/25" : "bg-amber-400/45"}"></span>
+                <span class="hold-btn-label">${p.parentStamp ? "💮 부모님 확인 도장 쾅! (해제: 2초 꾹)" : "👨‍👩‍👧 부모님 확인 도장 받기 (2초 꾹 누르기)"}</span>
+              </button>
+
+              ${p.parentStamp ? `
+                <div class="pt-1">
+                  <div class="stamp-seal inline-block px-3 py-1 rounded-xl font-cute text-sm">
+                    참 잘했어요! 탐험 완료 👑
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      } else {
+        // 5단계: 탐험 완료!
+        const activeSnacks = getActiveSnacks();
+        const snackId = PLACE_SNACK_MAP[place.id] || "hwangnam";
+        const snack = activeSnacks.find((x) => x.id === snackId) || activeSnacks[0];
+        const sp = snack ? getSnackProgress(snack.id) : null;
+        const missing = [];
+        if (!p.found) missing.push("1단계 찾기");
+        if (!p.q0Status) missing.push("2단계 퀴즈1");
+        if (!p.q1Status) missing.push("3단계 퀴즈2");
+        if (!p.parentStamp) missing.push("4단계 부모님 도장");
+        const curIdx = PLACES.findIndex((item) => item.id === place.id);
+        const hasNextPlace = curIdx >= 0 && curIdx < PLACES.length - 1;
+
+        body.innerHTML = `
+          <div class="space-y-4">
+            <!-- 획득 보상 요약 -->
+            <div class="bg-white rounded-3xl border ${unlocked ? "border-emerald-300" : "border-amber-200/80"} p-5 space-y-3 card-shadow text-center">
+              <div class="text-4xl">${unlocked ? "🎉" : place.emoji}</div>
+              <h4 class="font-cute text-2xl text-stone-800">${unlocked ? "탐험 완료! 정말 멋져요!" : `${place.name} 탐험 요약`}</h4>
+              <div class="flex items-center justify-center gap-3 text-sm font-bold">
+                <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700">★ 금별 ${r.goldStars}개</span>
+                <span class="px-3 py-1.5 rounded-xl bg-stone-100 border border-stone-200 text-stone-700">🏅 참여 도장 ${r.stamps}개</span>
+              </div>
+              ${missing.length > 0 ? `
+                <p class="text-xs text-rose-600 font-bold bg-rose-50 rounded-xl px-3 py-2">
+                  아직 남은 미션: ${missing.join(", ")} (완료하면 선물 쿠폰이 열려요!)
+                </p>
+              ` : ""}
+            </div>
+
+            <!-- 클리어 선물 쿠폰 카드 -->
+            <div class="bg-white rounded-2xl border ${unlocked ? "border-emerald-300 bg-emerald-50/40" : "border-dashed border-amber-300"} p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-2xl w-11 h-11 rounded-xl bg-[#FFF9F0] border border-amber-200/80 flex items-center justify-center shrink-0">${unlocked ? gift.emoji : "🔒"}</span>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-bold ${unlocked ? "text-emerald-700" : "text-stone-500"}">
+                    ${unlocked ? "🎁 선물 쿠폰 획득 완료!" : "🎁 모든 미션 + 부모님 도장 시 획득"}
+                  </div>
+                  <div class="font-cute text-base text-stone-800 truncate">${gift.title} (${gift.amount.toLocaleString("ko-KR")}원)</div>
+                </div>
+              </div>
+              <button id="btn-modal-open-gift" type="button" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 transition">
+                🎁 선물 지갑
+              </button>
+            </div>
+
+            <!-- 선택형 보너스 상상 미션 -->
+            <div class="bg-white rounded-2xl border border-amber-200/80 p-4 space-y-2.5">
+              <div class="text-xs font-bold text-amber-700">✨ 선택 보너스 · 상상 미션</div>
+              <p class="font-bold text-stone-800 text-sm">${place.bonusPrompt}</p>
+              <div class="flex gap-2">
+                <input id="bonus-input" type="text" value="${escapeHtml(p.bonus || "")}" placeholder="재미있는 생각을 자유롭게 적어보세요!" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-amber-200/80 bg-[#FFF9F0] text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                <button id="btn-save-bonus" type="button" class="min-h-[44px] px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold shrink-0">저장</button>
+              </div>
+            </div>
+
+            <!-- 이 근처 추천 간식 미션 -->
+            ${snack ? `
+              <div class="bg-white rounded-2xl border ${sp.eaten ? "border-emerald-300" : "border-amber-200/80"} p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-amber-700">🍡 이 근처 추천 간식 미션</span>
+                  ${sp.eaten ? `<span class="text-xs font-bold text-emerald-600">😋 냠냠 완료!</span>` : ""}
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-2xl bg-[#FFF9F0] w-11 h-11 rounded-xl border border-amber-200/80 flex items-center justify-center shrink-0">${snack.emoji}</span>
+                  <div class="min-w-0">
+                    <div class="font-cute text-base text-stone-800">${escapeHtml(snack.name)} <span class="text-xs font-sans text-stone-500">(${escapeHtml(snack.spot)})</span></div>
+                    <p class="text-xs text-stone-600">${escapeHtml(snack.mission)}</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <button id="btn-place-snack-eat" data-snack-id="${snack.id}" type="button" class="min-h-[42px] px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition ${sp.eaten ? "bg-emerald-600 border-emerald-600 text-white" : "bg-[#FFF9F0] border-amber-200/80 text-amber-800 hover:bg-amber-50"}">
+                    ${sp.eaten ? "😋 맛있게 먹었어요!" : "🍽️ 먹었어요 체크하기"}
+                  </button>
+                  <button id="btn-open-all-snacks" type="button" class="min-h-[42px] px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">
+                    전체 간식 보기 →
                   </button>
                 </div>
               </div>
-            ` : `
-              <div class="text-center space-y-2 py-2">
-                <div class="text-3xl">📷</div>
-                <p class="text-xs text-stone-600">유적지가 배경에 나오도록 서로 찍어주고 바로 올려보세요!<br />올린 사진은 <b>포토 앨범</b>에 자동으로 모여요.</p>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer px-4 py-2.5 rounded-full bg-pink-500 hover:bg-pink-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-                  <span>📸 카메라로 찍기 / 사진 고르기</span>
-                  <input id="photo-upload-input" type="file" accept="image/*" capture="environment" class="hidden" />
-                </label>
-              </div>
-            `}
+            ` : ""}
+
+            ${hasNextPlace ? `
+              <button id="btn-complete-next-place" type="button" class="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-base font-bold transition shadow-sm">
+                다음 장소로 출발! (${PLACES[curIdx + 1].name}) →
+              </button>
+            ` : ""}
           </div>
+        `;
+      }
 
-          <div class="flex flex-col sm:flex-row gap-2">
-            <button id="btn-photo-done" type="button" class="flex-1 min-h-[44px] py-2.5 px-3 rounded-xl border-2 text-sm font-bold transition ${p.photoDone ? "bg-pink-500 border-pink-600 text-white" : "bg-pink-50 border-pink-200 text-pink-800 hover:bg-pink-100"}">
-              ${p.photoDone ? "📸 사진 미션 완료!" : "📷 사진 찍었어요 (체크만 하기)"}
-            </button>
-            <button id="btn-parent-stamp" type="button" class="flex-1 min-h-[44px] py-2.5 px-3 rounded-xl border-2 text-sm font-bold transition ${p.parentStamp ? "bg-rose-500 border-rose-600 text-white" : "bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100"}">
-              ${p.parentStamp ? "💮 부모님 확인 도장 쾅!" : "👨‍👩‍👧 부모님 확인 도장 받기"}
-            </button>
-          </div>
-          ${p.parentStamp ? `
-            <div class="stamp-seal inline-block px-3 py-1 rounded-xl font-cute text-sm mt-1">
-              참 잘했어요! 탐험 완료 👑
-            </div>
-          ` : ""}
-        </div>
-
-        <!-- 보너스 상상 미션 -->
-        <div class="bg-amber-50 rounded-2xl border-2 border-amber-300 p-4 space-y-2.5">
-          <div class="text-xs font-bold text-amber-800">✨ 보너스 상상 미션!</div>
-          <p class="font-bold text-stone-800 text-sm sm:text-base">${place.bonusPrompt}</p>
-          <div class="flex gap-2">
-            <input id="bonus-input" type="text" value="${escapeHtml(p.bonus || "")}" placeholder="재미있는 생각을 자유롭게 적어보세요!" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
-            <button id="btn-save-bonus" type="button" class="min-h-[44px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shrink-0">저장</button>
-          </div>
-        </div>
-
-        <!-- 이 근처 추천 간식 미션 -->
-        ${(() => {
-          const activeSnacks = getActiveSnacks();
-          const snackId = PLACE_SNACK_MAP[place.id] || "hwangnam";
-          const snack = activeSnacks.find((x) => x.id === snackId) || activeSnacks[0];
-          if (!snack) return "";
-          const sp = getSnackProgress(snack.id);
-          return `
-            <div class="bg-orange-50 rounded-2xl border-2 ${sp.eaten ? "border-orange-400" : "border-orange-200"} p-4 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-1 rounded-full bg-orange-200 text-orange-900 text-xs font-bold">🍡 보너스 간식 미션 · 추위 녹이기!</span>
-                ${sp.eaten ? `<span class="text-xs font-bold text-orange-600">😋 냠냠 완료!</span>` : ""}
-              </div>
-              <div class="flex items-center gap-3">
-                <span class="text-3xl bg-white w-12 h-12 rounded-2xl border border-orange-200 flex items-center justify-center shrink-0">${snack.emoji}</span>
-                <div>
-                  <div class="font-cute text-lg text-stone-800">${snack.name} <span class="text-xs font-sans text-stone-500">(${snack.spot})</span></div>
-                  <p class="text-xs text-stone-600">${snack.mission}</p>
-                </div>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <button id="btn-place-snack-eat" data-snack-id="${snack.id}" type="button" class="px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold transition ${sp.eaten ? "bg-orange-500 border-orange-600 text-white" : "bg-white border-orange-300 text-orange-800 hover:bg-orange-100"}">
-                  ${sp.eaten ? "😋 맛있게 먹었어요!" : "🍽️ 먹었어요 체크하기"}
-                </button>
-                <button id="btn-open-all-snacks" type="button" class="px-3 py-2 rounded-xl bg-white border border-orange-200 text-orange-700 hover:bg-orange-100 text-xs font-bold transition">
-                  전체 간식 미션 보기 →
-                </button>
-              </div>
-            </div>
-          `;
-        })()}
-      `;
-
+      // 스텝 1 이벤트
       body.querySelectorAll(".found-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const val = btn.getAttribute("data-found") === "true";
@@ -1731,18 +1973,33 @@
         });
       });
 
+      // 스텝 2 & 3 퀴즈 이벤트 (오답 스포일러 제거 + 3초 쿨다운 + 정답 후 완전 잠금)
       body.querySelectorAll(".quiz-opt-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const qIdx = Number(btn.getAttribute("data-q"));
           const optIdx = Number(btn.getAttribute("data-opt"));
-          if (qIdx === 0) p.q0 = optIdx;
-          else p.q1 = optIdx;
+          const wrongArr = qIdx === 0 ? p.q0Wrong : p.q1Wrong;
+          const status = qIdx === 0 ? p.q0Status : p.q1Status;
+          if (status === "gold" || status === "stamp") return;
+          if (quizCooldownSec > 0 && quizCooldownKey === `${place.id}-${qIdx}`) return;
+          if (wrongArr.includes(optIdx)) return;
 
           if (optIdx === place.quizzes[qIdx].answer) {
+            const rewardStatus = wrongArr.length === 0 ? "gold" : "stamp";
+            if (qIdx === 0) {
+              p.q0 = optIdx;
+              p.q0Status = rewardStatus;
+            } else {
+              p.q1 = optIdx;
+              p.q1Status = rewardStatus;
+            }
+            clearQuizCooldown();
             playTone("correct");
             launchConfetti();
           } else {
+            wrongArr.push(optIdx);
             playTone("wrong");
+            startQuizCooldown(place.id, qIdx);
           }
           saveState();
           updateHeaderStats();
@@ -1751,6 +2008,7 @@
         });
       });
 
+      // 스텝 4 카메라 & 부모님 2초 꾹 누르기 이벤트
       const photoInput = document.getElementById("photo-upload-input");
       if (photoInput) {
         photoInput.addEventListener("change", async (e) => {
@@ -1767,7 +2025,7 @@
             updateHeaderStats();
             renderPlacesGrid();
             renderMissionModal();
-            showToast("📸 와! 멋진 사진이 포토 앨범에 저장되었어요!");
+            showToast("📸 멋진 사진이 저장되고 포토 금별이 인정되었어요!");
           } catch (err) {
             showToast("사진을 불러오지 못했어요. 다시 시도해 주세요!");
           } finally {
@@ -1789,43 +2047,54 @@
         });
       }
 
-      document.getElementById("btn-photo-done").addEventListener("click", () => {
-        p.photoDone = !p.photoDone;
-        playTone(p.photoDone ? "correct" : "pop");
-        saveState();
-        updateHeaderStats();
-        renderPlacesGrid();
-        renderMissionModal();
-      });
+      const photoDoneBtn = document.getElementById("btn-photo-done");
+      if (photoDoneBtn) {
+        attachHoldButton(photoDoneBtn, 2000, () => {
+          p.photoDone = !p.photoDone;
+          playTone(p.photoDone ? "correct" : "pop");
+          saveState();
+          updateHeaderStats();
+          renderPlacesGrid();
+          renderMissionModal();
+          showToast(p.photoDone ? "📷 부모님 확인! 사진 미션 체크 완료!" : "사진 미션 체크가 해제되었어요.");
+        });
+      }
 
-      document.getElementById("btn-parent-stamp").addEventListener("click", () => {
-        p.parentStamp = !p.parentStamp;
-        if (p.parentStamp) {
-          p.photoDone = true;
-          playTone("stamp");
-          launchConfetti();
-          const gift = getGiftInfo(place.id);
-          if (isPlaceCompleted(place)) {
-            showToast(`🎁 대성공! '${gift.title}' 쿠폰이 열렸어요!`);
+      const parentStampBtn = document.getElementById("btn-parent-stamp");
+      if (parentStampBtn) {
+        attachHoldButton(parentStampBtn, 2000, () => {
+          p.parentStamp = !p.parentStamp;
+          if (p.parentStamp) {
+            p.photoDone = true;
+            playTone("stamp");
+            launchConfetti();
+            if (isPlaceCompleted(place)) {
+              showToast(`🎁 대성공! '${gift.title}' 쿠폰이 열렸어요!`);
+            } else {
+              showToast("💮 부모님 도장 쾅! 1~3단계 미션도 완료하면 선물이 열려요!");
+            }
           } else {
-            showToast("🎉 부모님 도장 쾅! 미션 1~3도 완료하면 선물이 열려요!");
+            playTone("pop");
+            showToast("부모님 확인 도장이 해제되었어요.");
           }
-        } else {
-          playTone("pop");
-        }
-        saveState();
-        updateHeaderStats();
-        renderPlacesGrid();
-        renderMissionModal();
-      });
+          saveState();
+          updateHeaderStats();
+          renderPlacesGrid();
+          renderMissionModal();
+        });
+      }
 
-      document.getElementById("btn-save-bonus").addEventListener("click", () => {
-        const val = document.getElementById("bonus-input").value.trim();
-        p.bonus = val;
-        playTone("correct");
-        saveState();
-        showToast("✨ 보너스 상상 미션이 저장되었어요!");
-      });
+      // 스텝 5 보너스 / 간식 / 선물 / 다음 장소 이벤트
+      const saveBonusBtn = document.getElementById("btn-save-bonus");
+      if (saveBonusBtn) {
+        saveBonusBtn.addEventListener("click", () => {
+          const val = document.getElementById("bonus-input").value.trim();
+          p.bonus = val;
+          playTone("correct");
+          saveState();
+          showToast("✨ 보너스 상상 미션이 저장되었어요!");
+        });
+      }
 
       const placeSnackBtn = document.getElementById("btn-place-snack-eat");
       if (placeSnackBtn) {
@@ -1861,11 +2130,45 @@
         });
       }
 
+      const completeNextBtn = document.getElementById("btn-complete-next-place");
+      if (completeNextBtn) {
+        completeNextBtn.addEventListener("click", () => {
+          const curIdx = PLACES.findIndex((item) => item.id === currentPlaceId);
+          if (curIdx >= 0 && curIdx < PLACES.length - 1) {
+            playTone("pop");
+            openMissionModal(PLACES[curIdx + 1].id, 1);
+          }
+        });
+      }
+
+      // 하단 스텝 버튼 & 장소 이동 버튼 상태 업데이트
+      const prevStepBtn = document.getElementById("btn-prev-step");
+      const nextStepBtn = document.getElementById("btn-next-step");
+      if (prevStepBtn) {
+        prevStepBtn.disabled = currentMissionStep <= 1;
+        prevStepBtn.classList.toggle("opacity-40", currentMissionStep <= 1);
+      }
+      if (nextStepBtn) {
+        if (currentMissionStep === 4) {
+          nextStepBtn.textContent = "탐험 완료 보기 →";
+        } else if (currentMissionStep === 5) {
+          nextStepBtn.textContent = "홈으로 돌아가기";
+        } else {
+          nextStepBtn.textContent = "다음 미션으로 →";
+        }
+      }
+
       const idx = PLACES.findIndex((item) => item.id === currentPlaceId);
-      document.getElementById("btn-prev-place").disabled = idx <= 0;
-      document.getElementById("btn-prev-place").classList.toggle("opacity-40", idx <= 0);
-      document.getElementById("btn-next-place").disabled = idx >= PLACES.length - 1;
-      document.getElementById("btn-next-place").classList.toggle("opacity-40", idx >= PLACES.length - 1);
+      const prevPlaceBtn = document.getElementById("btn-prev-place");
+      const nextPlaceBtn = document.getElementById("btn-next-place");
+      if (prevPlaceBtn) {
+        prevPlaceBtn.disabled = idx <= 0;
+        prevPlaceBtn.classList.toggle("opacity-40", idx <= 0);
+      }
+      if (nextPlaceBtn) {
+        nextPlaceBtn.disabled = idx >= PLACES.length - 1;
+        nextPlaceBtn.classList.toggle("opacity-40", idx >= PLACES.length - 1);
+      }
     }
 
     function escapeHtml(str) {
@@ -1919,11 +2222,12 @@
             </div>
 
             ${unlocked ? `
-              <button type="button" data-use-gift="${pl.id}" class="gift-use-btn w-full min-h-[40px] py-2 rounded-xl border-2 text-xs font-bold transition ${used ? "bg-white border-stone-300 text-stone-600 hover:bg-stone-50" : "bg-emerald-500 border-emerald-600 text-white hover:bg-emerald-600"}">
-                ${used ? "↩️ 미사용으로 되돌리기" : "🛍️ 선물 사용 완료 체크 (부모님 확인)"}
+              <button type="button" data-use-gift="${pl.id}" class="gift-use-btn hold-btn w-full min-h-[44px] py-2 px-3 rounded-xl border-2 text-xs font-bold transition ${used ? "bg-white border-stone-300 text-stone-600 hover:bg-stone-50" : "bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700"}">
+                <span class="hold-btn-fill ${used ? "bg-stone-300/45" : "bg-white/25"}"></span>
+                <span class="hold-btn-label">${used ? "↩️ 미사용으로 되돌리기 (부모님 2초 꾹)" : "🛍️ 사용 완료 처리 (부모님 2초 꾹)"}</span>
               </button>
             ` : `
-              <button type="button" data-jump-gift="${pl.id}" class="gift-jump-btn w-full min-h-[40px] py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 text-xs font-bold transition">
+              <button type="button" data-jump-gift="${pl.id}" class="gift-jump-btn w-full min-h-[44px] py-2 px-3 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-800 hover:bg-amber-100 text-xs font-bold transition">
                 🎯 미션 풀고 이 선물 열기 →
               </button>
             `}
@@ -1932,12 +2236,13 @@
       }).join("");
 
       body.querySelectorAll(".gift-use-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        attachHoldButton(btn, 2000, () => {
           const id = Number(btn.getAttribute("data-use-gift"));
           state.giftUsed[id] = !state.giftUsed[id];
           playTone(state.giftUsed[id] ? "stamp" : "pop");
           saveState();
           openGiftModal();
+          showToast(state.giftUsed[id] ? "🛍️ 부모님 확인! 선물 쿠폰이 사용 완료 처리되었어요." : "↩️ 쿠폰이 미사용 상태로 되돌아갔어요.");
         });
       });
       body.querySelectorAll(".gift-jump-btn").forEach((btn) => {
@@ -1945,7 +2250,7 @@
           const id = Number(btn.getAttribute("data-jump-gift"));
           modal.classList.add("hidden");
           modal.classList.remove("flex");
-          openMissionModal(id);
+          openMissionModal(id, 1);
         });
       });
 
@@ -2082,7 +2387,8 @@
           const id = Number(btn.getAttribute("data-album-jump"));
           modal.classList.add("hidden");
           modal.classList.remove("flex");
-          openMissionModal(id);
+          setActiveBottomTab("tab-home");
+          openMissionModal(id, 4);
         });
       });
 
@@ -2191,14 +2497,17 @@
     function closeParentsModal() {
       detachParentsPinKeyHandler();
       const modal = document.getElementById("parents-modal");
+      const settingsBar = document.getElementById("parents-settings-bar");
       const tabs = document.getElementById("parents-tabs");
       const footer = document.getElementById("parents-footer");
+      if (settingsBar) settingsBar.classList.add("hidden");
       if (tabs) tabs.classList.add("hidden");
       if (footer) footer.classList.add("hidden");
       if (modal) {
         modal.classList.add("hidden");
         modal.classList.remove("flex");
       }
+      setActiveBottomTab("tab-home");
       renderPlacesGrid();
       updateHeaderStats();
     }
@@ -2419,10 +2728,13 @@
     function openParentsModal(initialTab = "answers") {
       const modal = document.getElementById("parents-modal");
       const body = document.getElementById("parents-body");
+      const settingsBar = document.getElementById("parents-settings-bar");
       const tabs = document.getElementById("parents-tabs");
       const footer = document.getElementById("parents-footer");
+      if (settingsBar) settingsBar.classList.add("hidden");
       if (tabs) tabs.classList.add("hidden");
       if (footer) footer.classList.add("hidden");
+      setActiveBottomTab("tab-parents");
 
       const promptByTab = {
         gifts: "선물 금액을 설정하려면 4자리 비밀번호를 입력해 주세요.",
@@ -2496,8 +2808,10 @@
         if (pinInput.length === 4) {
           if (pinInput === PARENTS_PIN) {
             playTone("correct");
+            if (settingsBar) settingsBar.classList.remove("hidden");
             if (tabs) tabs.classList.remove("hidden");
             if (footer) footer.classList.remove("hidden");
+            updateInstallButtonUI();
             switchParentsTab(initialTab);
           } else {
             playTone("wrong");
@@ -2541,17 +2855,19 @@
       const body = document.getElementById("stamp-body");
       const owner = state.explorerName.trim() || "꼬마";
       document.getElementById("stamp-owner").textContent = owner;
+      setActiveBottomTab("tab-stamp");
 
       body.innerHTML = PLACES.map((pl) => {
         const done = isPlaceCompleted(pl);
-        const stars = getPlaceStars(pl);
+        const r = getPlaceRewards(pl);
         const hasPhoto = Boolean(getPlaceProgress(pl.id).photoData);
         return `
-          <button type="button" data-stamp-id="${pl.id}" class="stamp-jump-btn min-h-[88px] p-3 rounded-2xl border-2 ${done ? "border-pink-400 bg-pink-50" : "border-stone-200 bg-white"} flex flex-col items-center justify-center text-center gap-1 hover:scale-105 transition">
-            <div class="text-2xl sm:text-3xl ${done ? "" : "grayscale opacity-40"}">${pl.emoji}</div>
+          <button type="button" data-stamp-id="${pl.id}" class="stamp-jump-btn min-h-[96px] p-3 rounded-2xl border ${done ? "border-emerald-300 bg-emerald-50/50" : "border-amber-200/80 bg-white"} flex flex-col items-center justify-center text-center gap-1 hover:border-amber-400 transition">
+            <div class="text-2xl sm:text-3xl ${done ? "" : "grayscale opacity-50"}">${pl.emoji}</div>
             <div class="text-xs font-bold text-stone-800 line-clamp-1">${pl.name}</div>
-            <div class="text-[11px] font-bold ${done ? "text-pink-600" : "text-stone-400"}">
-              ${done ? "💮 완료!" : `별 ${stars}/3`}${hasPhoto ? " 📸" : ""}
+            <div class="text-xs leading-none">${renderStarSlotsHtml(pl)}</div>
+            <div class="text-[10px] font-bold ${done ? "text-emerald-600" : "text-stone-500"}">
+              ${done ? "💮 완료" : `★${r.goldStars}${r.stamps > 0 ? ` · 🏅${r.stamps}` : ""}`}${hasPhoto ? " 📸" : ""}
             </div>
           </button>
         `;
@@ -2562,12 +2878,59 @@
           const id = Number(btn.getAttribute("data-stamp-id"));
           modal.classList.add("hidden");
           modal.classList.remove("flex");
-          openMissionModal(id);
+          setActiveBottomTab("tab-home");
+          openMissionModal(id, 1);
         });
       });
 
       modal.classList.remove("hidden");
       modal.classList.add("flex");
+    }
+
+    function setActiveBottomTab(activeId) {
+      document.querySelectorAll("#mobile-bottom-nav .bottom-tab-btn").forEach((btn) => {
+        const isActive = btn.id === activeId;
+        btn.classList.toggle("bg-amber-50", isActive);
+        btn.classList.toggle("text-amber-700", isActive);
+        btn.classList.toggle("text-stone-500", !isActive);
+      });
+    }
+
+    function closeAllModals() {
+      clearQuizCooldown();
+      detachParentsPinKeyHandler();
+      ["mission-modal", "gift-modal", "snack-modal", "album-modal", "parents-modal", "stamp-modal", "reset-modal"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add("hidden");
+          el.classList.remove("flex");
+        }
+      });
+      const settingsBar = document.getElementById("parents-settings-bar");
+      const tabs = document.getElementById("parents-tabs");
+      const footer = document.getElementById("parents-footer");
+      if (settingsBar) settingsBar.classList.add("hidden");
+      if (tabs) tabs.classList.add("hidden");
+      if (footer) footer.classList.add("hidden");
+    }
+
+    let deferredInstallPrompt = null;
+    let isPwaInstalled = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+
+    function updateInstallButtonUI() {
+      const installBtn = document.getElementById("btn-install-pwa");
+      const statusText = document.getElementById("install-status-text");
+      if (!installBtn || !statusText) return;
+      if (isPwaInstalled) {
+        installBtn.disabled = true;
+        statusText.textContent = "✅ 이미 앱으로 설치되어 있어요!";
+      } else if (deferredInstallPrompt) {
+        installBtn.disabled = false;
+        statusText.textContent = "📲 버튼을 눌러 홈 화면에 바로 설치할 수 있어요";
+      } else {
+        installBtn.disabled = true;
+        statusText.textContent = "브라우저 메뉴에서 '홈 화면에 추가'로 설치할 수 있어요";
+      }
     }
 
     function init() {
@@ -2600,32 +2963,32 @@
         });
       });
 
-      document.getElementById("btn-quick-winter").addEventListener("click", () => {
-        state.activeZone = "winter";
-        playTone("pop");
-        saveState();
-        renderPlacesGrid();
-        document.getElementById("places-grid").scrollIntoView({ behavior: "smooth" });
-      });
-
-      document.querySelectorAll(".quick-jump-card").forEach((card) => {
-        card.addEventListener("click", () => {
-          const id = Number(card.getAttribute("data-jump-id"));
-          playTone("pop");
-          openMissionModal(id);
-        });
-      });
-
+      // 스텝형 미션 모달 네비게이션
       document.getElementById("close-mission-modal").addEventListener("click", () => {
-        document.getElementById("mission-modal").classList.add("hidden");
-        document.getElementById("mission-modal").classList.remove("flex");
+        closeMissionModal();
+      });
+
+      document.getElementById("btn-prev-step").addEventListener("click", () => {
+        if (currentMissionStep > 1) {
+          playTone("pop");
+          goToMissionStep(currentMissionStep - 1);
+        }
+      });
+
+      document.getElementById("btn-next-step").addEventListener("click", () => {
+        playTone("pop");
+        if (currentMissionStep < 5) {
+          goToMissionStep(currentMissionStep + 1);
+        } else {
+          closeMissionModal();
+        }
       });
 
       document.getElementById("btn-prev-place").addEventListener("click", () => {
         const idx = PLACES.findIndex((p) => p.id === currentPlaceId);
         if (idx > 0) {
           playTone("pop");
-          openMissionModal(PLACES[idx - 1].id);
+          openMissionModal(PLACES[idx - 1].id, 1);
         }
       });
 
@@ -2633,15 +2996,16 @@
         const idx = PLACES.findIndex((p) => p.id === currentPlaceId);
         if (idx >= 0 && idx < PLACES.length - 1) {
           playTone("pop");
-          openMissionModal(PLACES[idx + 1].id);
+          openMissionModal(PLACES[idx + 1].id, 1);
         }
       });
 
+      // 선물 지갑
       document.getElementById("btn-gifts-top").addEventListener("click", () => {
         playTone("pop");
         openGiftModal();
       });
-      document.getElementById("btn-gifts-dock").addEventListener("click", () => {
+      document.getElementById("btn-gifts-hero").addEventListener("click", () => {
         playTone("pop");
         openGiftModal();
       });
@@ -2658,15 +3022,8 @@
         openParentsModal("gifts");
       });
 
-      document.getElementById("btn-snacks-top").addEventListener("click", () => {
-        playTone("pop");
-        openSnackModal();
-      });
-      document.getElementById("btn-snacks-dock").addEventListener("click", () => {
-        playTone("pop");
-        openSnackModal();
-      });
-      document.getElementById("btn-snacks-bottom").addEventListener("click", () => {
+      // 간식 미션
+      document.getElementById("btn-snacks-hero").addEventListener("click", () => {
         playTone("pop");
         openSnackModal();
       });
@@ -2682,30 +3039,17 @@
         openParentsModal("snacks");
       });
 
-      document.getElementById("btn-album-top").addEventListener("click", () => {
-        playTone("pop");
-        openAlbumModal();
-      });
-      document.getElementById("btn-album-dock").addEventListener("click", () => {
-        playTone("pop");
-        openAlbumModal();
-      });
-      document.getElementById("btn-album-bottom").addEventListener("click", () => {
-        playTone("pop");
-        openAlbumModal();
-      });
+      // 포토북
       document.getElementById("close-album-modal").addEventListener("click", () => {
         document.getElementById("album-modal").classList.add("hidden");
         document.getElementById("album-modal").classList.remove("flex");
+        setActiveBottomTab("tab-home");
       });
       document.getElementById("btn-download-collage").addEventListener("click", () => {
         downloadPhotoCollage();
       });
 
-      document.getElementById("btn-parents").addEventListener("click", () => {
-        playTone("pop");
-        openParentsModal("answers");
-      });
+      // 부모님 전용 메뉴
       document.querySelectorAll("#parents-tabs .parents-tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           playTone("pop");
@@ -2722,19 +3066,52 @@
         document.getElementById("reset-modal").classList.add("flex");
       });
 
-      document.getElementById("btn-stamp-board").addEventListener("click", () => {
-        playTone("pop");
-        openStampModal();
-      });
-      document.getElementById("btn-stamp-dock").addEventListener("click", () => {
-        playTone("pop");
-        openStampModal();
-      });
+      // 도장판 + 빠른 전환 버튼
       document.getElementById("close-stamp-modal").addEventListener("click", () => {
         document.getElementById("stamp-modal").classList.add("hidden");
         document.getElementById("stamp-modal").classList.remove("flex");
+        setActiveBottomTab("tab-home");
+      });
+      document.getElementById("btn-stamp-open-gifts").addEventListener("click", () => {
+        playTone("pop");
+        document.getElementById("stamp-modal").classList.add("hidden");
+        document.getElementById("stamp-modal").classList.remove("flex");
+        openGiftModal();
+      });
+      document.getElementById("btn-stamp-open-snacks").addEventListener("click", () => {
+        playTone("pop");
+        document.getElementById("stamp-modal").classList.add("hidden");
+        document.getElementById("stamp-modal").classList.remove("flex");
+        openSnackModal();
       });
 
+      // 하단 고정 4탭바
+      document.getElementById("tab-home").addEventListener("click", () => {
+        playTone("pop");
+        closeAllModals();
+        setActiveBottomTab("tab-home");
+        updateHeaderStats();
+        renderPlacesGrid();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      document.getElementById("tab-stamp").addEventListener("click", () => {
+        playTone("pop");
+        closeAllModals();
+        openStampModal();
+      });
+      document.getElementById("tab-album").addEventListener("click", () => {
+        playTone("pop");
+        closeAllModals();
+        setActiveBottomTab("tab-album");
+        openAlbumModal();
+      });
+      document.getElementById("tab-parents").addEventListener("click", () => {
+        playTone("pop");
+        closeAllModals();
+        openParentsModal("answers");
+      });
+
+      // 초기화 확인 모달
       document.getElementById("cancel-reset").addEventListener("click", () => {
         document.getElementById("reset-modal").classList.add("hidden");
         document.getElementById("reset-modal").classList.remove("flex");
@@ -2755,29 +3132,22 @@
       });
 
       updateHeaderStats();
+      updateInstallButtonUI();
       renderPlacesGrid();
       hydratePhotosFromDB();
     }
 
-    // PWA 설치 배너 버튼 연동 (Android Chrome / Desktop)
-    let deferredInstallPrompt = null;
+    // PWA 설치 배너 버튼 연동 (부모님 메뉴 내부 설정 바에서 제어)
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      const installBtn = document.getElementById("btn-install-pwa");
-      if (installBtn) {
-        installBtn.classList.remove("hidden");
-        installBtn.classList.add("flex");
-      }
+      updateInstallButtonUI();
     });
 
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
-      const installBtn = document.getElementById("btn-install-pwa");
-      if (installBtn) {
-        installBtn.classList.add("hidden");
-        installBtn.classList.remove("flex");
-      }
+      isPwaInstalled = true;
+      updateInstallButtonUI();
       showToast("📱 경주 꼬마 탐험대 앱이 설치되었어요!");
     });
 
@@ -2790,8 +3160,7 @@
           deferredInstallPrompt.prompt();
           await deferredInstallPrompt.userChoice;
           deferredInstallPrompt = null;
-          installBtn.classList.add("hidden");
-          installBtn.classList.remove("flex");
+          updateInstallButtonUI();
         });
       }
     });
